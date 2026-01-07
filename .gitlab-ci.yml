@@ -1,5 +1,9 @@
 image: node:18
 
+default:
+  tags:
+    - dind
+
 stages:
   - install
   - build
