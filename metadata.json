@@ -1,0 +1,7 @@
+{
+  "name": "Hélia",
+  "description": "A pedagogical demonstrator for a multigenerational connection platform. PWA ready with offline capabilities.",
+  "requestFramePermissions": [
+    "notifications"
+  ]
+}
