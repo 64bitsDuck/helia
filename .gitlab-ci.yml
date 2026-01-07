@@ -1,0 +1,26 @@
+image: node:18
+
+stages:
+  - install
+  - build
+  - lint
+
+cache:
+  paths:
+    - node_modules/
+
+install:
+  stage: install
+  script:
+    - npm install
+
+build:
+  stage: build
+  script:
+    - npm run build
+
+lint:
+  stage: lint
+  script:
+    - npm run lint
+  allow_failure: true
