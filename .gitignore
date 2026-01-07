@@ -6,6 +6,7 @@
 *.swp
 .DS_Store
 Thumbs.db
+.env
 
 # ========================
 # Node / JavaScript
@@ -29,3 +30,5 @@ yarn-error.log*
 # ========================
 *.bak
 *.old
+
+/generated/prisma
