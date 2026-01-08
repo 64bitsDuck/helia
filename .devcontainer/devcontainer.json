@@ -22,7 +22,8 @@
         "dbaeumer.vscode-eslint",
         "bradlc.vscode-tailwindcss",
         "eamodio.gitlens",
-        "GitHub.copilot-chat"
+        "GitHub.copilot-chat",
+				"Prisma.prisma"
       ]
     }
   }
