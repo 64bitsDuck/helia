@@ -9,22 +9,26 @@
     "preview": "vite preview",
     "lint": "echo 'Linting skipped for now'",
     "backend": "tsx backend/server.ts",
-    "backend:watch": "nodemon --exec tsx backend/server.ts",
+    "backend:watch": "tsx --watch backend/server.ts",
     "start": "concurrently \"npm run dev\" \"npm run backend\""
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.2.0",
     "@prisma/client": "^7.2.0",
+    "bcrypt": "^6.0.0",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
+    "hi-base32": "^0.5.1",
     "lucide-react": "^0.562.0",
     "mysql2": "^3.16.0",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
-    "react-router-dom": "^7.11.0"
+    "react-router-dom": "^7.11.0",
+    "zod": "^4.3.5"
   },
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^22.14.0",

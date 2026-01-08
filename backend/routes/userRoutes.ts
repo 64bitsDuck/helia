@@ -4,9 +4,15 @@
  */
 
 import { Router } from 'express';
-import { getAllUsers, getUserById, softDeleteUser } from '../controllers/userController';
+import { registerUser, getAllUsers, getUserById, softDeleteUser } from '../controllers/userController';
+import validate from '../middlewares/validateResource';
+import { registerUserSchema } from '../schemas/user.schema';
 
 const router = Router();
+
+// POST /api/users/register
+// Register a new user
+router.post('/register', validate(registerUserSchema), registerUser);
 
 // GET /api/users
 // Retrieve all active users
