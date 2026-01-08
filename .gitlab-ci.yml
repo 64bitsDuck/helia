@@ -1,0 +1,44 @@
+image: node:18
+
+default:
+  tags:
+    - dind
+
+stages:
+  - install
+  - build
+  - lint
+
+cache:
+  paths:
+    - node_modules/
+
+install:
+  stage: install
+  script:
+    - npm install
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 hour
+
+build:
+  stage: build
+  script:
+    - npm install  # Re-install in case cache is empty
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 day
+  dependencies:
+    - install
+
+lint:
+  stage: lint
+  script:
+    - npm install  # Re-install in case cache is empty
+    - npm run lint
+  allow_failure: true
+  dependencies:
+    - install
