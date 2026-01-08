@@ -2,8 +2,8 @@
 DROP TABLE IF EXISTS `users`;
 CREATE TABLE `users` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
-    `firstname` VARCHAR(100) NOT NULL,
-    `lastname` VARCHAR(100) NOT NULL,
+    `first_name` VARCHAR(100) NOT NULL,
+    `last_name` VARCHAR(100) NOT NULL,
     `email` VARCHAR(255) NOT NULL UNIQUE,
     `password` VARCHAR(255) NOT NULL,
 
