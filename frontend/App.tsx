@@ -3,6 +3,7 @@ import { HashRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { Home } from './pages/Home';
+import { Tarifs } from './pages/Tarifs';
 import { Placeholder } from './pages/Placeholder';
 
 // Scroll to top on route change
@@ -23,7 +24,7 @@ const App: React.FC = () => {
         <main className="flex-grow">
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/pricing" element={<Placeholder title="Nos Offres & Tarifs" />} />
+            <Route path="/pricing" element={<Tarifs />} />
             <Route path="/about" element={<Placeholder title="À propos de Hélia" />} />
             <Route path="/contact" element={<Placeholder title="Contactez-nous" />} />
             <Route path="/blog" element={<Placeholder title="Le Blog Hélia" />} />

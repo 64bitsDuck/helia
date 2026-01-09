@@ -36,17 +36,52 @@ export const TESTIMONIALS: Testimonial[] = [
 
 export const MOCK_PLANS: Plan[] = [
   {
-    id: 'plan_basic',
-    name: 'Essentiel',
-    priceCents: 999, // 9.99€
+    id: 'plan_freemium',
+    name: 'Freemium',
+    priceCents: 0, // 0€ / mois
     interval: 'month',
-    features: ['1 Compte Senior', 'Partage illimité', 'Support email']
+    features: [
+      'Toutes les fonctionnalités du forfait Familial',
+      'Durée limitée : 4 semaines'
+    ]
   },
   {
-    id: 'plan_family',
-    name: 'Famille',
-    priceCents: 1999, // 19.99€
+    id: 'plan_famille',
+    name: 'Offre Familiale',
+    priceCents: 8.99, // 8€ / mois
     interval: 'month',
-    features: ['3 Comptes Seniors', 'Partage vidéo HD', 'Support prioritaire 7/7']
+    features: [
+      'Accès complet à l’IA HELIA',
+      'Scanning d’écran en temps réel',
+      'Personnalisation des préférences',
+      'Support illimité',
+      'Offre freemium incluse'
+    ]
+  },
+  {
+    id: 'plan_ehpad',
+    name: 'Offre Professionnelle',
+    priceCents: 4.50, // 4,50€ / résident / mois
+    interval: 'month',
+    features: [
+      'Prix indiqué pour 1 résident – tarif dégressif selon le nombre de résidents',
+      'Tableau de bord administrateur',
+      'Formation du personnel',
+      'Assistance technique prioritaire',
+      'Solution clé en main',
+    ]
+  },
+  {
+    id: 'plan_collectivites',
+    name: 'Offre Institutionnelle',
+    priceCents: 2000, // à partir de 2 000€ / an
+    interval: 'year',
+    features: [
+      'Licence annuelle (2 000€ à 10 000€)',
+      'Intégration sur sites municipaux',
+      'Widgets personnalisés',
+      'API dédiée',
+      'Accompagnement sur-mesure'
+    ]
   }
 ];
