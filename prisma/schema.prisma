@@ -14,9 +14,9 @@ datasource db {
 }
 
 enum TokenScope {
-  AUTHENTICATION @map("authentication")
-  ACTIVATION     @map("activation")
-  PASSWORD_RESET @map("password_reset")
+  AUTHENTICATION @map("AUTHENTICATION")
+  ACTIVATION     @map("ACTIVATION")
+  PASSWORD_RESET @map("PASSWORD_RESET")
 }
 
 model User {
@@ -29,6 +29,7 @@ model User {
   updatedAt DateTime  @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
   token     Token?
+  roles     UserRole[]
 
   @@map("users")
 }
@@ -43,4 +44,25 @@ model Token {
   createdAt DateTime   @default(now()) @map("created_at")
 
   @@map("tokens")
+}
+
+model Role {
+  id        Int    @id @default(autoincrement()) @db.Int
+  name      String    @unique @db.VarChar(100)
+  createdAt DateTime  @default(now()) @map("created_at")
+  users     UserRole[]
+
+  @@map("roles")
+}
+
+model UserRole {
+  id        BigInt   @id @default(autoincrement()) @db.BigInt
+  user      User     @relation(fields: [userId], references: [id])
+  userId    BigInt   @map("user_id") @db.BigInt
+  role      Role     @relation(fields: [roleId], references: [id])
+  roleId    Int      @map("role_id") @db.Int
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, roleId])
+  @@map("user_roles")
 }

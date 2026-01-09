@@ -8,6 +8,7 @@ import { registerUser, getAllUsers, getUserById, softDeleteUser } from '../contr
 import validate from '../middlewares/validateResource';
 import { registerUserSchema } from '../schemas/user.schema';
 import { requireAuth } from '../middlewares/authMiddleware';
+import { checkRole } from '../middlewares/roleMiddleware';
 
 const router = Router();
 
@@ -17,13 +18,13 @@ router.post('/register', validate(registerUserSchema), registerUser);
 
 // GET /api/users
 // Retrieve all active users
-router.get('/', requireAuth, getAllUsers);
+router.get('/', requireAuth, checkRole('ADMIN'), getAllUsers);
 
 // GET /api/users/:id
 // Retrieve specific user profile
-router.get('/:id', requireAuth, getUserById);
+router.get('/:id', requireAuth, checkRole(['ADMIN', 'USER']), getUserById);
 
 // DELETE /api/users/:id
 // Soft delete a user (mark as deleted_at = NOW())
-router.delete('/:id', requireAuth, softDeleteUser);
+router.delete('/:id', requireAuth, checkRole('ADMIN'), softDeleteUser);
 export default router;
