@@ -20,30 +20,24 @@ const AboutPage = () => {
   const features = [
     {
       icon: <MessageCircle className="w-8 h-8" />,
-      title: "Assistant Conversationnel Intelligent",
+      title: "Un canal d’interaction totalement nouveau",
       description:
-        "Communication naturelle et empathique, adaptée à chaque utilisateur",
-      video: "Demo conversation naturelle",
+        "Un ensemble de fonctionnalités d'interaction multimodal et adaptatif.",
+      video: "Demo interaction multimodal et adaptatif",
     },
     {
       icon: <Heart className="w-8 h-8" />,
-      title: "Suivi Santé & Bien-être",
+      title: "Un système d'aide autonome",
       description:
-        "Rappels de médicaments, rendez-vous médicaux et alertes personnalisées",
-      video: "Demo suivi santé",
+        "Une interface unique qui accompagne la vie numérique au quotidien au service de l'utilisateur.",
+      video: "Demo actions réelles sur l'appareil sans prendre le contrôle",
     },
     {
       icon: <Users className="w-8 h-8" />,
-      title: "Réseau Familial Sécurisé",
-      description: "Restez connecté avec vos proches en toute simplicité",
-      video: "Demo réseau familial",
-    },
-    {
-      icon: <Zap className="w-8 h-8" />,
-      title: "Automatisation du Quotidien",
+      title: "Un assistant émotionnel, pas seulement technique",
       description:
-        "Gestion intelligente des tâches administratives et domestiques",
-      video: "Demo automatisation",
+        "Un accompagnant qui favorise la sécurité émotionnelle grâce à une intelligence adaptative.",
+      video: "Demo augmentation de la securite emotionnelle",
     },
   ];
 
@@ -443,128 +437,6 @@ const AboutPage = () => {
         {/* Background decoration */}
         <div className="absolute top-0 left-0 w-96 h-96 bg-helia-coral/30 rounded-full blur-3xl opacity-50"></div>
         <div className="absolute bottom-0 right-0 w-96 h-96 bg-helia-orange/30 rounded-full blur-3xl opacity-50"></div>
-      </section>
-
-      {/* INTERFACE INTERACTIVE - Technique de "Product Visualization" */}
-      <section className="py-32 bg-white relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-20">
-            <span className="text-helia-purple font-bold text-sm uppercase tracking-wide mb-4 block">
-              Design & Ergonomie
-            </span>
-            <h2 className="text-4xl md:text-5xl font-serif font-bold text-gray-900 mb-6">
-              Une Interface Pensée pour{" "}
-              <span className="text-helia-coral">Tous</span>
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Cliquez sur les écrans pour explorer l'interface Hélia - Simple,
-              belle, accessible
-            </p>
-          </div>
-
-          <div className="flex flex-col lg:flex-row items-center justify-center gap-12">
-            {/* Navigation tabs */}
-            <div className="flex lg:flex-col gap-4 order-2 lg:order-1">
-              {phoneScreens.map((screen, index) => (
-                <button
-                  key={index}
-                  onClick={() => setSelectedPhone(index)}
-                  className={`px-6 py-4 rounded-2xl font-semibold transition-all duration-300 ${
-                    selectedPhone === index
-                      ? "bg-gradient-to-r from-helia-coral to-helia-pink text-white shadow-xl scale-105"
-                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                  }`}
-                >
-                  {screen.name}
-                </button>
-              ))}
-            </div>
-
-            {/* Phone mockup */}
-            <div className="relative order-1 lg:order-2">
-              <div className="w-80 h-[600px] bg-gray-900 rounded-[3rem] shadow-2xl p-3 relative">
-                {/* Notch */}
-                <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-40 h-7 bg-gray-900 rounded-b-3xl z-10"></div>
-
-                {/* Screen */}
-                <div
-                  className={`w-full h-full bg-gradient-to-br ${phoneScreens[selectedPhone].color} rounded-[2.5rem] overflow-hidden relative transition-all duration-500`}
-                >
-                  <div className="absolute inset-0 flex items-center justify-center text-white p-8">
-                    <div className="text-center">
-                      <Smartphone className="w-20 h-20 mx-auto mb-6 opacity-80" />
-                      <h3 className="text-2xl font-bold mb-4">
-                        {phoneScreens[selectedPhone].name}
-                      </h3>
-                      <p className="text-lg opacity-90">
-                        {phoneScreens[selectedPhone].content}
-                      </p>
-                      <div className="mt-8 text-sm opacity-75">
-                        [Capture d'écran de l'interface{" "}
-                        {phoneScreens[selectedPhone].name}]
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Floating UI elements */}
-              <div className="absolute -top-4 -right-4 bg-white rounded-2xl shadow-xl p-4 animate-float">
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                  <span className="text-sm font-semibold text-gray-700">
-                    En ligne
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Features list */}
-            <div className="space-y-6 order-3">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-helia-coral/20 flex items-center justify-center flex-shrink-0">
-                  <Heart className="w-6 h-6 text-helia-coral" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-gray-900 mb-1">
-                    Contraste Optimisé
-                  </h4>
-                  <p className="text-gray-600 text-sm">
-                    Textes larges, couleurs adaptées aux déficiences visuelles
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-helia-purple/20 flex items-center justify-center flex-shrink-0">
-                  <Zap className="w-6 h-6 text-helia-purple" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-gray-900 mb-1">
-                    Navigation Intuitive
-                  </h4>
-                  <p className="text-gray-600 text-sm">
-                    Gros boutons, menus simplifiés, pas de confusion
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-helia-orange/20 flex items-center justify-center flex-shrink-0">
-                  <MessageCircle className="w-6 h-6 text-helia-orange" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-gray-900 mb-1">
-                    Commande Vocale
-                  </h4>
-                  <p className="text-gray-600 text-sm">
-                    Interagissez sans toucher l'écran, en langage naturel
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
       </section>
 
       {/* CTA FINAL - Technique de "Urgency & FOMO" */}
