@@ -43,12 +43,21 @@ export const registerUser = async (
     const salt = bcrypt.genSaltSync(saltRounds);
     const hashedPassword = bcrypt.hashSync(password, salt);
 
+    const defaultRoleName = 'USER';
+
     await prisma.user.create({
       data: {
         email,
         firstName,
         lastName,
         password: hashedPassword,
+        roles: {
+          create: {
+            role: {
+              connect: { name: defaultRoleName }
+            }
+          }
+        }
       },
     });
 

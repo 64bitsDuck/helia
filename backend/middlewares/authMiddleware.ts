@@ -34,7 +34,15 @@ export const requireAuth = async (req: Request, res: Response, next: NextFunctio
         }
       },
       include: {
-        user: true // On récupère l'user associé d'un coup
+        user: {
+          include: {
+            roles: {
+              include: {
+                role: true
+              }
+            }
+          }
+        }
       }
     });
 
