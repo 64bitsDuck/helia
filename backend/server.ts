@@ -6,10 +6,13 @@
 
 import express from 'express';
 import cors from 'cors';
-import userRoutes from './routes/userRoutes';
-import subscriptionRoutes from './routes/subscriptionRoutes';
 import dotenv from 'dotenv';
 import {prisma} from './lib/prisma';
+
+// routes
+import subscriptionRoutes from './routes/subscriptionRoutes';
+import userRoutes from './routes/userRoutes';
+import authRoutes from './routes/authRoutes';
 
 dotenv.config();
 
@@ -23,6 +26,7 @@ app.use(express.json());
 // Routes Registration
 app.use('/api/users', userRoutes);
 app.use('/api/subscriptions', subscriptionRoutes);
+app.use('/api/auth', authRoutes);
 
 // Root Endpoint
 app.get('/', (req, res) => {

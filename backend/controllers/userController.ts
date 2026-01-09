@@ -1,5 +1,8 @@
 import { Request, Response } from 'express';
+import bcrypt from "bcrypt";
+import { prisma } from "../lib/prisma";
 import { UserDTO, isUserActive } from '../models/User';
+import { RegisterUserInput } from '../schemas/user.schema';
 
 // --- MOCK DATABASE ---
 const MOCK_USERS: UserDTO[] = [
@@ -24,6 +27,40 @@ const MOCK_USERS: UserDTO[] = [
         deletedAt: new Date('2023-06-10') // Soft deleted user
     }
 ];
+
+// Les chevrons <...> correspondent à :
+// - Params ({}) : Les paramètres d'URL (ex: :id).
+// - ResBody ({}) : Le type de la réponse.
+// - ReqBody (RegisterUserInput) : C'est le type du payload JSON entrant.
+export const registerUser = async (
+  req: Request<{}, {}, RegisterUserInput>, 
+  res: Response
+) => {
+  try {
+    const { email, firstName, lastName, password } = req.body;
+
+    const saltRounds = 10;
+    const salt = bcrypt.genSaltSync(saltRounds);
+    const hashedPassword = bcrypt.hashSync(password, salt);
+
+    await prisma.user.create({
+      data: {
+        email,
+        firstName,
+        lastName,
+        password: hashedPassword,
+      },
+    });
+
+    res.status(201).json({  message: 'Utilisateur enregistré avec succès.' });
+  } catch (error: any) {
+    // Gestion basique de l'erreur "Email unique déjà pris" (code P2002 pour Prisma)
+    if (error.code === 'P2002') {
+      return res.status(409).json({ error: 'Cet email existe déjà.' });
+    }
+    res.status(500).json({ error: 'Erreur serveur' });
+  }
+}
 
 export const getAllUsers = (req: Request, res: Response) => {
     // SQL: SELECT * FROM users WHERE deleted_at IS NULL

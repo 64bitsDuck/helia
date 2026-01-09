@@ -13,15 +13,34 @@ datasource db {
   provider = "mysql"
 }
 
-model Users {
-  id          Int          @id @default(autoincrement()) @db.BigInt
-  firstName   String       @map("first_name") @db.VarChar(100)
-  lastName    String       @map("last_name") @db.VarChar(100)
-  email       String       @unique @db.VarChar(255)
-  password    String       @db.VarChar(255)
-  createdAt   DateTime     @default(now()) @map("created_at")
-  updatedAt   DateTime     @updatedAt @map("updated_at")
-  deletedAt   DateTime?    @map("deleted_at")
+enum TokenScope {
+  AUTHENTICATION @map("authentication")
+  ACTIVATION     @map("activation")
+  PASSWORD_RESET @map("password_reset")
+}
+
+model User {
+  id        BigInt    @id @default(autoincrement()) @db.BigInt
+  firstName String    @map("first_name") @db.VarChar(100)
+  lastName  String    @map("last_name") @db.VarChar(100)
+  email     String    @unique @db.VarChar(255)
+  password  String    @db.VarChar(255)
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  token     Token?
 
   @@map("users")
+}
+
+model Token {
+  id        BigInt     @id @default(autoincrement()) @db.BigInt
+  hash      Bytes      @db.Binary(32)
+  user      User       @relation(fields: [userId], references: [id])
+  userId    BigInt     @unique @map("user_id") @db.BigInt
+  expiry    DateTime?  @map("expiry")
+  scope     TokenScope @map("scope")
+  createdAt DateTime   @default(now()) @map("created_at")
+
+  @@map("tokens")
 }
