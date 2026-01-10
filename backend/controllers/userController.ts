@@ -78,7 +78,9 @@ export const getAllUsers = (req: Request, res: Response) => {
 };
 
 export const getUserById = (req: Request, res: Response) => {
-    const id = parseInt(req.params.id);
+  const idParam = req.params.id;
+  const id = parseInt(Array.isArray(idParam) ? idParam[0] : idParam);
+
     const user = MOCK_USERS.find(u => u.id === id);
     
     // Check if exists and is not soft-deleted
@@ -90,7 +92,9 @@ export const getUserById = (req: Request, res: Response) => {
 };
 
 export const softDeleteUser = (req: Request, res: Response) => {
-    const id = parseInt(req.params.id);
+  const idParam = req.params.id;
+  const id = parseInt(Array.isArray(idParam) ? idParam[0] : idParam);
+  
     // SQL: UPDATE users SET deleted_at = NOW() WHERE id = ?
     // Logic: We do not DELETE FROM users to preserve subscription_history link.
     res.json({ 
