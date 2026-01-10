@@ -1,6 +1,6 @@
 import { AuthResponse, LoginCredentials, RegisterData, User } from '../types';
 
-const API_URL = '/api';
+const API_URL = 'http://localhost:3000/api';
 
 const getHeaders = (token?: string) => {
   const headers: HeadersInit = {
