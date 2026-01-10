@@ -76,8 +76,8 @@ DATABASE_URL="mysql://user:password@localhost:3306/db_name"
 Lorsque vous modifiez le fichier `schema.prisma` (ajout d'une table, d'un champ...), lancez cette commande pour créer une nouvelle migration SQL et l'appliquer à votre base locale :
 
 ```bash
-npx prisma migrate dev --name nom_explicite_du_changement
-# Exemple : npx prisma migrate dev --name ajout_table_activites
+npx prisma migrate dev --create-only --name nom_explicite_du_changement
+# Exemple : npx prisma migrate dev --create-only --name ajout_table_activites
 ```
 *Note : Cette commande régénère automatiquement le client Prisma (prisma generate).*
 
@@ -105,6 +105,6 @@ Voici la marche à suivre pour un nouvel arrivant sur le projet qui vient de clo
 2. **Env** : Configurer le fichier `.env` avec les accès DB locaux.
 3. **Construction de la DB** : Lancer la commande suivante pour executer toutes les migrations existantes et créer les tables :
     ```bash
-    npx prisma migrate dev
+    npx prisma migrate deploy
     ```
 4. **Prêt** : Le client est généré, la DB est prête.
