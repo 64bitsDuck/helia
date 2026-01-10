@@ -2,8 +2,11 @@ import React from 'react';
 import { ArrowRight, ShieldCheck, Heart, Smile } from 'lucide-react';
 import { Button } from '../components/Button';
 import { TESTIMONIALS } from '../constants';
+import { useNavigate } from 'react-router-dom';
 
 export const Home: React.FC = () => {
+  const navigate = useNavigate();
+
   return (
     <div className="flex flex-col w-full">
       
@@ -27,7 +30,7 @@ export const Home: React.FC = () => {
               Partagez des moments, gérez l'administratif et veillez sur vos proches, simplement.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
-              <Button size="lg" variant="primary">
+              <Button onClick={() => navigate('/pricing')} size="lg" variant="primary">
                 Découvrir nos offres <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
               <Button size="lg" variant="secondary">

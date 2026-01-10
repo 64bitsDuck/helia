@@ -2,9 +2,11 @@ import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/Button';
 import { User, Calendar, Settings, LogOut } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 export const Dashboard: React.FC = () => {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-gray-50 py-12">
@@ -63,7 +65,7 @@ export const Dashboard: React.FC = () => {
             </div>
             <div className="text-center py-6">
               <p className="text-gray-500 mb-4">Vous n'avez pas encore d'abonnement actif.</p>
-              <Button size="sm" variant="primary">Découvrir les offres</Button>
+              <Button onClick={() => navigate('/pricing')} size="sm" variant="primary">Découvrir les offres</Button>
             </div>
           </div>
 

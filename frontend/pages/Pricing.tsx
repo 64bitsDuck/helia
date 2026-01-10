@@ -1,7 +1,7 @@
 import React from "react";
 import {MOCK_PLANS} from '../constants';
 
-export const Tarifs: React.FC = () => {
+export const Pricing: React.FC = () => {
     return (
         <div className="flex flex-col w-full bg-gradient-to-br from-indigo-50 via-white to-orange-50">
             {/* Title section */}

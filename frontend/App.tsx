@@ -10,7 +10,7 @@ import { Home } from './pages/Home';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import { Dashboard } from './pages/Dashboard';
-import { Tarifs } from './pages/Tarifs';
+import { Pricing } from './pages/Pricing';
 import { Placeholder } from './pages/Placeholder';
 
 // Scroll to top on route change
@@ -33,7 +33,7 @@ const App: React.FC = () => {
             <Routes>
               {/* Public Routes */}
               <Route path="/" element={<Home />} />
-              <Route path="/pricing" element={<Tarifs />} />
+              <Route path="/pricing" element={<Pricing />} />
               <Route path="/about" element={<Placeholder title="À propos de Hélia" />} />
               <Route path="/contact" element={<Placeholder title="Contactez-nous" />} />
               <Route path="/blog" element={<Placeholder title="Le Blog Hélia" />} />
