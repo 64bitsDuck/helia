@@ -11,6 +11,7 @@ const adapter = new PrismaMariaDb({
   connectionLimit: 10,
   connectTimeout: 60000,
 });
+
 const prisma = new PrismaClient({ adapter });
 
 export { prisma }
