@@ -66,3 +66,14 @@ model UserRole {
   @@unique([userId, roleId])
   @@map("user_roles")
 }
+
+model Contact {
+  id        BigInt   @id @default(autoincrement()) @db.BigInt
+  name      String   @db.VarChar(100)
+  email     String   @db.VarChar(255)
+  subject   String   @db.VarChar(255)
+  message   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("contacts")
+}
