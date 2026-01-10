@@ -26,5 +26,5 @@ router.get('/:id', requireAuth, checkRole(['ADMIN', 'USER']), getUserById);
 
 // DELETE /api/users/:id
 // Soft delete a user (mark as deleted_at = NOW())
-router.delete('/:id', requireAuth, checkRole('ADMIN'), softDeleteUser);
+router.delete('/:id', requireAuth, checkRole(['ADMIN', 'USER']), softDeleteUser);
 export default router;
