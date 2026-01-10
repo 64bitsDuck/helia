@@ -11,8 +11,6 @@ type UserWithRoles = Prisma.UserGetPayload<{
   },
   omit: {
     password: true,
-    createdAt: true,
-    updatedAt: true,
     deletedAt: true,
   }
 }>;

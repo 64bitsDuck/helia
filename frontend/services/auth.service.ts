@@ -52,6 +52,8 @@ export const authService = {
     if (!response.ok) {
       throw new Error('Impossible de récupérer le profil');
     }
-    return response.json();
+    
+    const data = await response.json();
+    return data.user;
   }
 };
