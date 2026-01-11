@@ -1,12 +1,12 @@
 DROP TABLE IF EXISTS `plans`;
 CREATE TABLE `plans` (
     `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    `name` VARCHAR(50) NOT NULL,
+    `name` VARCHAR(50) NOT NULL UNIQUE,
     `price` INTEGER NOT NULL COMMENT "En centimes (ex: 999 = 9.99€)",
     `currency` VARCHAR(3) NOT NULL DEFAULT 'EUR',
     `interval_unit` ENUM('day', 'week', 'month', 'year') NOT NULL,
     `interval_count` INTEGER NOT NULL DEFAULT 1,
-    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 ALTER TABLE `plans`
