@@ -1,5 +1,4 @@
 import React, { useState }from "react";
-import { ChevronDownIcon } from "@heroicons/react/16/solid";
 
 export default function Contact() {
   const [form, setForm] = useState({ 
@@ -23,12 +22,22 @@ export default function Contact() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus("Envoi en cours...");
+    
+    const contactData = {
+      name: `${form.prenom} ${form.nom}`.trim(),
+      email: form.email,
+      telephone: form.telephone,
+      subject: form.entreprise || "Demande de contact",
+      message: `Téléphone: ${form.telephone} (${form.pays})\nEntreprise: ${form.entreprise || "Non spécifiée"}\n\n${form.message}`
+    };
+
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch("http://localhost:3000/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify(contactData),
       });
+      
       if (response.ok) {
         setStatus("Message envoyé avec succès !");
         setForm({ 
@@ -42,10 +51,12 @@ export default function Contact() {
           agreeToPolicy: false 
         });
       } else {
-        setStatus("Erreur lors de l'envoi.");
+        const errorData = await response.json();
+        setStatus(`Erreur: ${errorData.message || "Erreur lors de l'envoi"}`);
       }
-    } catch {
-      setStatus("Erreur réseau.");
+    } catch (error) {
+      setStatus("Erreur réseau. Vérifiez que le serveur est démarré.");
+      console.error("Erreur:", error);
     }
   };
 
@@ -160,10 +171,14 @@ export default function Contact() {
                     <option>CA</option>
                     <option>US</option>
                   </select>
-                  <ChevronDownIcon
-                    aria-hidden="true"
+                  <svg
                     className="pointer-events-none col-start-1 row-start-1 mr-2 size-5 self-center justify-self-end text-gray-500 sm:size-4 dark:text-gray-400"
-                  />
+                    viewBox="0 0 16 16"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path fillRule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" />
+                  </svg>
                 </div>
                 <input
                   id="telephone"
