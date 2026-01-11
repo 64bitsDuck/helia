@@ -41,6 +41,10 @@ export const requireAuth = async (req: Request, res: Response, next: NextFunctio
                 role: true
               }
             }
+          },
+          omit: {
+            password: true,
+            deletedAt: true,
           }
         }
       }

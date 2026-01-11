@@ -14,21 +14,28 @@ datasource db {
 }
 
 enum TokenScope {
-  AUTHENTICATION @map("AUTHENTICATION")
   ACTIVATION     @map("ACTIVATION")
+  AUTHENTICATION @map("AUTHENTICATION")
   PASSWORD_RESET @map("PASSWORD_RESET")
 }
 
+enum IntervalUnit {
+  day
+  week
+  month
+  year
+}
+
 model User {
-  id        BigInt    @id @default(autoincrement()) @db.BigInt
-  firstName String    @map("first_name") @db.VarChar(100)
-  lastName  String    @map("last_name") @db.VarChar(100)
-  email     String    @unique @db.VarChar(255)
-  password  String    @db.VarChar(255)
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
-  deletedAt DateTime? @map("deleted_at")
-  token     Token?
+  id        BigInt     @id @default(autoincrement()) @db.BigInt
+  firstName String     @map("first_name") @db.VarChar(100)
+  lastName  String     @map("last_name") @db.VarChar(100)
+  email     String     @unique(map: "email") @map("email") @db.VarChar(255)
+  password  String     @map("password") @db.VarChar(255)
+  createdAt DateTime   @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt DateTime   @default(now()) @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt DateTime?  @map("deleted_at") @db.DateTime(3)
+  token     Token[]
   roles     UserRole[]
 
   @@map("users")
@@ -36,20 +43,22 @@ model User {
 
 model Token {
   id        BigInt     @id @default(autoincrement()) @db.BigInt
-  hash      Bytes      @db.Binary(32)
-  user      User       @relation(fields: [userId], references: [id])
-  userId    BigInt     @unique @map("user_id") @db.BigInt
-  expiry    DateTime?  @map("expiry")
-  scope     TokenScope @map("scope")
+  hash      Bytes      @unique(map: "hash") @db.Binary(32)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "fk_token_user")
+  userId    BigInt     @map("user_id") @db.BigInt
+  expiry    DateTime?  @db.DateTime(3)
+  scope     TokenScope
   createdAt DateTime   @default(now()) @map("created_at")
 
+  @@index([userId], map: "idx_token_user")
+  @@index([expiry], map: "idx_token_expiry")
   @@map("tokens")
 }
 
 model Role {
-  id        Int    @id @default(autoincrement()) @db.Int
-  name      String    @unique @db.VarChar(100)
-  createdAt DateTime  @default(now()) @map("created_at")
+  id        Int        @id @default(autoincrement()) @db.Int
+  name      String     @unique(map: "roles_name_key") @map("name") @db.VarChar(100)
+  createdAt DateTime   @default(now()) @map("created_at")
   users     UserRole[]
 
   @@map("roles")
@@ -57,12 +66,35 @@ model Role {
 
 model UserRole {
   id        BigInt   @id @default(autoincrement()) @db.BigInt
-  user      User     @relation(fields: [userId], references: [id])
   userId    BigInt   @map("user_id") @db.BigInt
-  role      Role     @relation(fields: [roleId], references: [id])
   roleId    Int      @map("role_id") @db.Int
-  createdAt DateTime @default(now()) @map("created_at")
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "user_roles_user_id_fkey")
+  role      Role     @relation(fields: [roleId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "user_roles_role_id_fkey")
 
-  @@unique([userId, roleId])
+  @@unique([userId, roleId], map: "user_roles_user_id_role_id_key")
   @@map("user_roles")
+}
+
+model Contact {
+  id        BigInt   @id @default(autoincrement()) @db.BigInt
+  name      String   @map("name") @db.VarChar(100)
+  email     String   @map("email") @db.VarChar(255)
+  subject   String   @map("subject") @db.VarChar(255)
+  message   String   @map("message") @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+
+  @@map("contacts")
+}
+
+model Plan {
+  id            Int          @id @default(autoincrement()) @db.Int
+  name          String       @unique(map: "name") @map("name") @db.VarChar(50)
+  price         Int          @map("price") @db.Int
+  currency      String       @default("EUR") @map("currency") @db.VarChar(3)
+  intervalUnit  IntervalUnit @map("interval_unit")
+  intervalCount Int          @default(1) @map("interval_count") @db.Int
+  createdAt     DateTime     @default(now()) @map("created_at") @db.DateTime(3)
+
+  @@map("plans")
 }

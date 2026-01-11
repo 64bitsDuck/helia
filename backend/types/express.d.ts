@@ -8,6 +8,10 @@ type UserWithRoles = Prisma.UserGetPayload<{
         role: true
       }
     }
+  },
+  omit: {
+    password: true,
+    deletedAt: true,
   }
 }>;
 
