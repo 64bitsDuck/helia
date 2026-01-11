@@ -1,6 +1,6 @@
 import { Plan } from '../types';
 
-const API_URL = '/api';
+const API_URL = 'http://localhost:3000/api';
 
 export const planService = {
   async getAllPlans(): Promise<Plan[]> {
