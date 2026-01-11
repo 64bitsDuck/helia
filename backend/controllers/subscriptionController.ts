@@ -26,7 +26,8 @@ export const getPlans = (req: Request, res: Response) => {
 };
 
 export const getUserSubscription = (req: Request, res: Response) => {
-    const userId = parseInt(req.params.userId);
+    const userIdParam = req.params.userId;
+    const userId = parseInt(Array.isArray(userIdParam) ? userIdParam[0] : userIdParam);
     // SQL: SELECT * FROM subscriptions WHERE user_id = ?
     const sub = MOCK_SUBSCRIPTIONS.find(s => s.userId === userId);
     
@@ -37,8 +38,9 @@ export const getUserSubscription = (req: Request, res: Response) => {
 };
 
 export const getBillingSchedule = (req: Request, res: Response) => {
-    const userId = parseInt(req.params.userId);
-    // SQL COMPLEXITY:
+    const userIdParam = req.params.userId;
+    const userId = parseInt(Array.isArray(userIdParam) ? userIdParam[0] : userIdParam);
+        // SQL COMPLEXITY:
     // This endpoint simulates retrieving the billing schedule.
     // In the real DB, this queries `subscription_history` which is populated by Triggers.
     
