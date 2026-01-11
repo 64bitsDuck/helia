@@ -1,99 +1,18 @@
-import React, { useState } from "react";
 import {
   ArrowRight,
-  Heart,
   Brain,
-  MessageCircle,
-  Smartphone,
   Users,
   Zap,
   Shield,
   Video,
-  ChevronRight,
-  Play,
+  ChevronRight
 } from "lucide-react";
 
 const AboutPage = () => {
-  const [activeFeature, setActiveFeature] = useState(0);
-  const [selectedPhone, setSelectedPhone] = useState(0);
-
-  const features = [
-    {
-      icon: <MessageCircle className="w-8 h-8" />,
-      title: "Un canal d’interaction totalement nouveau",
-      description:
-        "Un ensemble de fonctionnalités d'interaction multimodal et adaptatif.",
-      video: "Demo interaction multimodal et adaptatif",
-    },
-    {
-      icon: <Heart className="w-8 h-8" />,
-      title: "Un système d'aide autonome",
-      description:
-        "Une interface unique qui accompagne la vie numérique au quotidien au service de l'utilisateur.",
-      video: "Demo actions réelles sur l'appareil sans prendre le contrôle",
-    },
-    {
-      icon: <Users className="w-8 h-8" />,
-      title: "Un assistant émotionnel, pas seulement technique",
-      description:
-        "Un accompagnant qui favorise la sécurité émotionnelle grâce à une intelligence adaptative.",
-      video: "Demo augmentation de la securite emotionnelle",
-    },
-  ];
-
-  const phoneScreens = [
-    {
-      name: "Accueil",
-      color: "from-indigo-500 to-purple-600",
-      content: "Interface simplifiée",
-    },
-    {
-      name: "Messages",
-      color: "from-pink-500 to-rose-600",
-      content: "Chat familial",
-    },
-    {
-      name: "Santé",
-      color: "from-green-500 to-emerald-600",
-      content: "Suivi médical",
-    },
-    {
-      name: "Assistant",
-      color: "from-orange-500 to-amber-600",
-      content: "IA conversationnelle",
-    },
-  ];
-
-  const comparisonData = [
-    {
-      category: "IA Conversationnelles",
-      helia: "✓ Interface senior-friendly",
-      others: "× Complexe",
-    },
-    {
-      category: "Chatbots classiques",
-      helia: "✓ Contexte émotionnel",
-      others: "× Réponses robotiques",
-    },
-    {
-      category: "Apps seniors",
-      helia: "✓ Solution tout-en-un",
-      others: "× Fonctions limitées",
-    },
-    {
-      category: "Solutions mobilité réduite",
-      helia: "✓ Accessibilité universelle",
-      others: "× Public spécifique",
-    },
-  ];
-
   return (
     <div className="flex flex-col w-full">
       {/* HERO STORYTELLING - Technique de "Hero's Journey" */}
       <section className="relative overflow-hidden bg-white pt-20 pb-24 lg:pt-32 lg:pb-40">
-        {/* Supprimez cette ligne qui assombrissait tout */}
-        {/* <div className="absolute inset-0 bg-black/40 z-0"></div> */}
-
         {/* Animated background elements - Plus visibles maintenant */}
         <div className="absolute top-20 left-10 w-72 h-72 bg-helia-coral/20 rounded-full blur-3xl animate-pulse"></div>
         <div className="absolute bottom-20 right-10 w-96 h-96 bg-helia-orange/20 rounded-full blur-3xl animate-pulse"></div>
@@ -121,7 +40,7 @@ const AboutPage = () => {
             non l'inverse.
           </p>
 
-          {/* Stats émotionnels - Technique de "Social Proof" */}
+          {/* Stats emotionnels - Technique de "Social Proof" */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
             <div className="bg-gradient-to-br from-helia-coral/10 to-helia-pink/10 backdrop-blur-md rounded-2xl p-6 border border-helia-coral/20 hover:border-helia-coral/40 transition-all">
               <div className="text-4xl font-bold text-helia-coral mb-2">
@@ -130,17 +49,11 @@ const AboutPage = () => {
               <div className="text-gray-700">Seniors isolés en France</div>
             </div>
             <div className="bg-gradient-to-br from-helia-orange/10 to-helia-coral/10 backdrop-blur-md rounded-2xl p-6 border border-helia-orange/20 hover:border-helia-orange/40 transition-all">
-              <div className="text-4xl font-bold text-helia-orange mb-2">
-                67%
-              </div>
-              <div className="text-gray-700">
-                Se sentent exclus du numérique
-              </div>
+              <div className="text-4xl font-bold text-helia-orange mb-2">67%</div>
+              <div className="text-gray-700">Se sentent exclus du numérique</div>
             </div>
             <div className="bg-gradient-to-br from-helia-magenta/10 to-helia-purple/10 backdrop-blur-md rounded-2xl p-6 border border-helia-magenta/20 hover:border-helia-magenta/40 transition-all">
-              <div className="text-4xl font-bold text-helia-magenta mb-2">
-                1 solution
-              </div>
+              <div className="text-4xl font-bold text-helia-magenta mb-2">1 solution</div>
               <div className="text-gray-700">Pour toute la famille</div>
             </div>
           </div>
@@ -149,12 +62,23 @@ const AboutPage = () => {
         {/* Scroll indicator */}
         <div
           className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce cursor-pointer"
-          onClick={() =>
-            window.scrollTo({
-              top: window.innerHeight,
-              behavior: "smooth",
-            })
-          }
+          onClick={() => {
+            // Find the next section after the current hero
+            const heroSection = document.querySelector(
+              "section.relative.overflow-hidden.bg-white"
+            );
+            if (heroSection) {
+              const nextSectionTop =
+                heroSection.getBoundingClientRect().bottom + window.scrollY;
+              window.scrollTo({
+                top: nextSectionTop, // Scroll to the bottom of hero section
+                behavior: "smooth",
+              });
+            } else {
+              // Fallback
+              window.scrollTo({ top: window.innerHeight, behavior: "smooth" });
+            }
+          }}
         >
           <ChevronRight className="w-8 h-8 text-helia-coral transform rotate-90" />
         </div>
@@ -164,7 +88,7 @@ const AboutPage = () => {
       <section className="py-32 bg-white relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            {/* Left: Le Problème (avec émotion) */}
+            {/* Left: Le Probleme (avec emotion) */}
             <div>
               <span className="text-helia-purple font-bold text-sm uppercase tracking-wide mb-4 block">
                 Le Constat
@@ -194,7 +118,7 @@ const AboutPage = () => {
               </div>
             </div>
 
-            {/* Right: Image émotionnelle placeholder */}
+            {/* Right: Image emotionnelle placeholder */}
             <div className="relative">
               <div className="aspect-square rounded-3xl bg-gradient-to-br from-helia-coral/20 to-helia-purple/20 flex items-center justify-center">
                 <div className="text-center p-8">
@@ -212,7 +136,7 @@ const AboutPage = () => {
         </div>
       </section>
 
-      {/* QU'EST-CE QU'HÉLIA - Technique de "Unique Value Proposition" */}
+      {/* QU'EST-CE QU'HELIA - Technique de "Unique Value Proposition" */}
       <section className="py-32 bg-gradient-to-br from-gray-50 to-white relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-20">
@@ -282,7 +206,23 @@ const AboutPage = () => {
             </div>
           </div>
         </div>
-
+        <div className="mt-12 text-center max-w-4xl mx-auto">
+          <p className="text-lg text-gray-600 leading-relaxed">
+            <strong className="text-helia-purple">Hélia</strong> est un compagnon numérique intelligent destiné <span className="text-helia-coral font-semibold">aux personnes agées</span>, <span className="text-helia-coral font-semibold">à mobilité réduite</span> ou simplement <span className="text-helia-coral font-semibold">anxieuses de la technologie</span>
+              . Elle combine la <span className="text-helia-purple font-semibold">puissance</span> d'une IA conversationnelle et la <span className="text-helia-purple font-semibold">simplicité</span> d'un assistant vocal <span className="text-helia-purple font-semibold">mais va bien plus loin</span> car elle crée: 
+          </p>
+          <ul className="list-disc list-inside text-gray-600 mt-4 space-y-2 text-lg leading-relaxed">
+            <li>Un canal d’interaction totalement nouveau : multimodal + adaptatif</li>
+            <li>Un assistant émotionnel, pas seulement technique</li>
+            <li>Un accompagnant de vie numérique</li>
+            <li>Une technologie réellement inclusive</li>
+            <li>Un système d’aide autonome</li>
+            <li>Une interface unique qui remplace 6-8 solutions existantes</li>
+          </ul>
+          <p className="text-gray-600 mt-6 text-lg leading-relaxed">
+              Chaque jour avec Hélia devient plus simple, plus sûr et plus humain. Elle n’est pas juste un outil : c’est <span className="text-helia-coral font-semibold">un partenaire de vie</span>, toujours présent pour rapprocher les familles et libérer les esprits des complexités du numérique.
+          </p>
+        </div>
         {/* Background decoration */}
         <div className="absolute top-0 right-0 w-96 h-96 bg-helia-purple/10 rounded-full blur-3xl"></div>
       </section>
@@ -290,6 +230,7 @@ const AboutPage = () => {
       {/* TABLEAU COMPARATIF - Technique de "Competitive Advantage" */}
       <section className="py-32 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+
           <div className="text-center mb-16">
             <span className="text-helia-purple font-bold text-sm uppercase tracking-wide mb-4 block">
               Pourquoi Hélia
@@ -325,119 +266,104 @@ const AboutPage = () => {
           </div>
         </div>
       </section>
-
-      {/* FONCTIONNALITÉS INTERACTIVES - Technique de "Show, Don't Tell" */}
-      <section className="py-32 bg-gradient-to-br from-helia-purple to-helia-magenta relative overflow-hidden">
+      
+      {/* TEAM SECTION - Technique de "Human Proof & Credibility" */}
+      <section className="py-32 bg-gradient-to-br from-helia-purple/10 to-helia-magenta/10 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-20">
-            <span className="text-helia-orange font-bold text-sm uppercase tracking-wide mb-4 block">
-              En Action
+            <span className="text-helia-purple font-bold text-sm uppercase tracking-wide mb-4 block">
+              L'Équipe
             </span>
-            <h2 className="text-4xl md:text-5xl font-serif font-bold text-white mb-6">
-              Découvrez Hélia en Situations Réelles
+            <h2 className="text-4xl md:text-5xl font-serif font-bold text-gray-900 mb-6">
+              Les créateurs de Hélia
             </h2>
-            <p className="text-xl text-white/90 max-w-3xl mx-auto">
-              Cliquez sur chaque fonctionnalité pour voir comment Hélia
-              transforme le quotidien
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              Une équipe passionnée, humaine et créative qui a conçu Hélia de A à Z.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Left: Feature selector */}
-            <div className="space-y-4">
-              {features.map((feature, index) => (
-                <div
-                  key={index}
-                  onClick={() => setActiveFeature(index)}
-                  className={`p-6 rounded-2xl cursor-pointer transition-all duration-300 ${
-                    activeFeature === index
-                      ? "bg-white text-gray-900 shadow-2xl scale-105"
-                      : "bg-white/10 backdrop-blur-sm text-white hover:bg-white/20"
-                  }`}
-                >
-                  <div className="flex items-start gap-4">
-                    <div
-                      className={`flex-shrink-0 ${
-                        activeFeature === index
-                          ? "text-helia-coral"
-                          : "text-white"
-                      }`}
-                    >
-                      {feature.icon}
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="text-xl font-bold mb-2">
-                        {feature.title}
-                      </h3>
-                      <p
-                        className={`${
-                          activeFeature === index
-                            ? "text-gray-600"
-                            : "text-white/80"
-                        }`}
-                      >
-                        {feature.description}
-                      </p>
-                    </div>
-                    <ChevronRight
-                      className={`flex-shrink-0 transition-transform ${
-                        activeFeature === index ? "rotate-90" : ""
-                      }`}
-                    />
-                  </div>
-                </div>
-              ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-12">
+            {/* Anastasiia */}
+            <div className="bg-white rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 text-center">
+              <img
+                src="/team/anastasiia.png"
+                alt="Nom Dev 1"
+                className="w-32 h-32 mx-auto rounded-full object-cover mb-4"
+              />
+              <h3 className="text-xl font-bold text-gray-900">Anastasiia</h3>
+              <p className="text-gray-600 mt-2">Développeuse web</p>
+              <p className="text-gray-600 mt-2">Diagramme UML</p>
+              <p className="text-gray-600 mt-2"><strong className="text-helia-purple">Spécialisation :UX/UI, Front-End</strong></p>
             </div>
 
-            {/* Right: Video/Demo placeholder */}
-            <div className="relative">
-              <div className="aspect-video bg-gray-900 rounded-3xl overflow-hidden shadow-2xl">
-                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-800 to-gray-900">
-                  <div className="text-center">
-                    <div className="w-20 h-20 bg-helia-coral rounded-full flex items-center justify-center mx-auto mb-4 hover:scale-110 transition-transform cursor-pointer">
-                      <Play className="w-10 h-10 text-white ml-1" />
-                    </div>
-                    <p className="text-white font-semibold text-lg">
-                      {features[activeFeature].video}
-                    </p>
-                    <p className="text-gray-400 text-sm mt-2">
-                      [Vidéo de démonstration {activeFeature + 1}]
-                    </p>
-                  </div>
-                </div>
-              </div>
+            {/* Wylan */}
+            <div className="bg-white rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 text-center">
+              <img
+                src="/team/wylan.png"
+                alt="Nom Dev 2"
+                className="w-32 h-32 mx-auto rounded-full object-cover mb-4"
+              />
+              <h3 className="text-xl font-bold text-gray-900">Wylan</h3>
+              <p className="text-gray-600 mt-2">Business Developer</p>
+              <p className="text-gray-600 mt-2"><strong className="text-helia-purple">Spécialisation : Business Model</strong></p>
+            </div>
 
-              {/* Floating stats */}
-              <div className="absolute -bottom-8 left-8 right-8 bg-white rounded-2xl shadow-2xl p-6 border-t-4 border-helia-coral">
-                <div className="grid grid-cols-3 gap-4 text-center">
-                  <div>
-                    <div className="text-2xl font-bold text-helia-purple">
-                      98%
-                    </div>
-                    <div className="text-xs text-gray-600">Satisfaction</div>
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold text-helia-coral">
-                      -60%
-                    </div>
-                    <div className="text-xs text-gray-600">Appels d'aide</div>
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold text-helia-orange">
-                      3min
-                    </div>
-                    <div className="text-xs text-gray-600">Installation</div>
-                  </div>
-                </div>
-              </div>
+            {/* Kaia */}
+            <div className="bg-white rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 text-center">
+              <img
+                src="/team/kaia.png"
+                alt="Nom Dev 3"
+                className="w-32 h-32 mx-auto rounded-full object-cover mb-4"
+              />
+              <h3 className="text-xl font-bold text-gray-900">Kaïa</h3>
+              <p className="text-gray-600 mt-2">Adjointe au chef de projet</p>
+              <p className="text-gray-600 mt-2">UX/UI Designer & Diagramme UML</p>
+              <p className="text-gray-600 mt-2"><strong className="text-helia-purple">Spécialisation : Web Design</strong></p>
+            </div>
+
+            {/* Pierre */}
+            <div className="bg-white rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 text-center">
+              <img
+                src="/team/pierre.png"
+                alt="Nom Dev 4"
+                className="w-32 h-32 mx-auto rounded-full object-cover mb-4"
+              />
+              <h3 className="text-xl font-bold text-gray-900">Pierre</h3>
+              <p className="text-gray-600 mt-2">Chef de Projet & UX/UI Designer</p>
+              <p className="text-gray-600 mt-2"><strong className="text-helia-purple">Spécialisation : Design de l’application / Business model</strong></p>
+            </div>
+
+            {/* Florian */}
+            <div className="bg-white rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 text-center">
+              <img
+                src="/team/florian.png"
+                alt="Nom Dev 5"
+                className="w-32 h-32 mx-auto rounded-full object-cover mb-4"
+              />
+              <h3 className="text-xl font-bold text-gray-900">Florian</h3>
+              <p className="text-gray-600 mt-2">Développeur Web</p>
+              <p className="text-gray-600 mt-2"><strong className="text-helia-purple">Spécialisation : Intégration & support technique</strong></p>
+            </div>
+
+            {/* Clement */}
+            <div className="bg-white rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 text-center">
+              <img
+                src="/team/clement.png"
+                alt="Nom Dev 6"
+                className="w-32 h-32 mx-auto rounded-full object-cover mb-4"
+              />
+              <h3 className="text-xl font-bold text-gray-900">Clément</h3>
+              <p className="text-gray-600 mt-2">Responsable Communication</p>
+              <p className="text-gray-600 mt-2"><strong className="text-helia-purple">Spécialisation : Image & diffusion</strong></p>
             </div>
           </div>
         </div>
 
         {/* Background decoration */}
-        <div className="absolute top-0 left-0 w-96 h-96 bg-helia-coral/30 rounded-full blur-3xl opacity-50"></div>
-        <div className="absolute bottom-0 right-0 w-96 h-96 bg-helia-orange/30 rounded-full blur-3xl opacity-50"></div>
+        <div className="absolute top-0 left-0 w-64 h-64 bg-helia-coral/20 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-0 right-0 w-96 h-96 bg-helia-orange/20 rounded-full blur-3xl animate-pulse delay-500"></div>
       </section>
+
 
       {/* CTA FINAL - Technique de "Urgency & FOMO" */}
       <section className="py-32 bg-gradient-to-br from-gray-900 via-helia-purple to-helia-magenta relative overflow-hidden">

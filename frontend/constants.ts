@@ -57,3 +57,10 @@ export const MOCK_PLANS: Plan[] = [
     ],
   },
 ];
+
+export interface Feature {
+  icon: React.ComponentType<{ className?: string }>; // Add this
+  title: string;
+  description: string;
+  video: string;
+}
