@@ -25,7 +25,7 @@ helia/
 Ce projet est conçu comme un **frontend React** fonctionnel simulant une connexion backend.
 
 ### Pré-requis
-- Node.js 18+
+- Node.js 20+
 - npm ou yarn
 
 ### Installation et Démarrage

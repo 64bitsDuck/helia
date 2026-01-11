@@ -61,7 +61,7 @@ export const MOCK_PLANS: Plan[] = [
   {
     id: 'plan_ehpad',
     name: 'Offre Professionnelle',
-    priceCents: 4.50, // 4,50€ / résident / mois
+    priceCents: 4.49, // 4,49€ / résident / mois
     interval: 'month',
     features: [
       'Prix indiqué pour 1 résident – tarif dégressif selon le nombre de résidents',
