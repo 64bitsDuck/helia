@@ -1,84 +1,8 @@
-import React, { useEffect, useState } from "react";
-import { MOCK_PLANS } from '../constants';
-import { planService } from "../services/plan.service";
-import { Plan } from "../types";
-import { Construction } from 'lucide-react';
-
-// Helper to enrich API plans with features (since DB does not store them yet)
-const enrichPlanWithFeatures = (plan: Plan): Plan => {
-  // Try to find a matching mock plan by name to get features
-  const mockMatch = MOCK_PLANS.find(m => 
-    m.name.toLowerCase().includes(plan.name.toLowerCase()) || 
-    plan.name.toLowerCase().includes(m.name.toLowerCase())
-  );
-  
-  if (mockMatch) {
-    return { ...plan, features: mockMatch.features };
-  }
-  
-  // Default features if no match
-  return {
-    ...plan,
-    features: [
-      'Accès complet à la plateforme',
-      'Support client standard',
-      'Mises à jour incluses'
-    ]
-  };
-};
-
-// Helper to translate/format intervals from API
-const formatInterval = (interval: string) => {
-    // If it already contains a slash or space, assume it's pre-formatted
-    if (interval.includes('/') || interval.includes(' ')) return interval;
-    
-    const map: Record<string, string> = {
-      'day': '/ jour',
-      'week': '/ semaine',
-      'month': '/ mois',
-      'year': '/ an',
-    };
-    return map[interval] || `/${interval}`;
-};
+import React from "react";
+import {MOCK_PLANS} from '../constants';
 
 export const Pricing: React.FC = () => {
-  const [plans, setPlans] = useState<Plan[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchPlans = async () => {
-      try {
-        const apiPlans = await planService.getAllPlans();
-        
-        if (apiPlans.length > 0) {
-          const enrichedPlans = apiPlans.map(enrichPlanWithFeatures);
-          setPlans(enrichedPlans);
-        } else {
-          // Fallback to MOCK_PLANS if API returns empty
-          setPlans(MOCK_PLANS);
-        }
-      } catch (error) {
-        console.error("Failed to load plans", error);
-        setPlans(MOCK_PLANS); // Fallback
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchPlans();
-  }, []);
-
-  if (loading) {
     return (
-      <div className="min-h-screen flex justify-center items-center bg-gray-50">
-        <div className="animate-spin text-helia-purple">
-            <Construction size={40} />
-        </div>
-      </div>
-    );
-  }
-
-  return (
         <div className="flex flex-col w-full bg-gradient-to-br from-indigo-50 via-white to-orange-50">
             {/* Title section */}
             <section className="text-center mt-10">
@@ -89,18 +13,14 @@ export const Pricing: React.FC = () => {
 
             {/* Price cards */}
             <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 px-4 pb-20 max-w-7xl mx-auto mt-10">
-                {plans.map((plan, index) => {
-                    const isInstitution = plan.name.toLowerCase().includes('institutionnelle') || plan.id === 'plan_collectivites';
-                    const isPopular = plan.name.toLowerCase().includes('famille');
-
-                    return (
+                {MOCK_PLANS.map((plan, index) => (
                     <div
                         key={plan.id}
                         className={`flex flex-col bg-white rounded-2xl shadow-lg p-6 relative ${
-                            isPopular ? 'ring-2  ring-[#6A0D83] md:scale-105' : ''
+                            index === 1 ? 'ring-2  ring-[#6A0D83] md:scale-105' : ''
                         }`}
                     >
-                        {isPopular && (
+                        {index === 1 && (
                             <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-[#6A0D83] text-white px-4 py-1 rounded-full text-sm font-semibold">
                                 Populaire
                             </div>
@@ -110,16 +30,11 @@ export const Pricing: React.FC = () => {
                             <h3 className="text-xl font-bold text-gray-900 mb-3">{plan.name}</h3>
                             <div className="flex items-end justify-center">
                                 <span className="text-4xl font-bold text-gray-900">
-                                    {isInstitution 
-                                      ? "Sur devis" 
-                                      : `${(plan.priceCents / 100).toFixed(2).replace('.00', '')}€`
-                                    }
+                                    {plan.priceCents}€
                                 </span>
-                                {!isInstitution && (
-                                    <span className="text-gray-600 ml-1 mb-1 text-sm">
-                                        {formatInterval(plan.interval)}
-                                    </span>
-                                )}
+                                <span className="text-gray-600 ml-1 mb-1 text-sm">
+                                    {plan.interval}
+                                </span>
                             </div>
                         </div>
 
@@ -135,14 +50,14 @@ export const Pricing: React.FC = () => {
                         </ul>
 
                         <button className={`w-full py-2.5 px-4 rounded-lg font-semibold text-sm transition-colors ${
-                             isPopular
+                            index === 1
                                 ? ' bg-[#6A0D83] text-white hover:bg-[#8B0D90]' 
                                 : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
                         }`}>
-                            {isInstitution ? 'Nous contacter' : 'Choisir ce plan'}
+                            Choisir ce plan
                         </button>
                     </div>
-                )})}
+                ))}
             </section>
 
             
@@ -215,8 +130,8 @@ export const Pricing: React.FC = () => {
                     Nous écrire
                     </a>
                 </div>
-            </section>
+                </section>
         
         </div>
     );
-};
+}

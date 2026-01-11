@@ -37,9 +37,9 @@ export const TESTIMONIALS: Testimonial[] = [
 export const MOCK_PLANS: Plan[] = [
   {
     id: 'plan_freemium',
-    name: 'Free',
+    name: 'Freemium',
     priceCents: 0, // 0€ / mois
-    interval: 'à vie',
+    interval: 'month',
     features: [
       'Toutes les fonctionnalités du forfait Familial',
       'Durée limitée : 4 semaines'
@@ -48,7 +48,7 @@ export const MOCK_PLANS: Plan[] = [
   {
     id: 'plan_famille',
     name: 'Offre Familiale',
-    priceCents: 799, // 7.99€ / mois
+    priceCents: 8.99, // 8€ / mois
     interval: 'month',
     features: [
       'Accès complet à l’IA HELIA',
@@ -61,8 +61,8 @@ export const MOCK_PLANS: Plan[] = [
   {
     id: 'plan_ehpad',
     name: 'Offre Professionnelle',
-    priceCents: 449, // 4,49€ / résident / mois
-    interval: 'per member / month',
+    priceCents: 4.49, // 4,49€ / résident / mois
+    interval: 'month',
     features: [
       'Prix indiqué pour 1 résident – tarif dégressif selon le nombre de résidents',
       'Tableau de bord administrateur',
