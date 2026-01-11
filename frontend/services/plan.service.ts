@@ -1,0 +1,39 @@
+import { Plan } from '../types';
+
+const API_URL = '/api';
+
+export const planService = {
+  async getAllPlans(): Promise<Plan[]> {
+    try {
+      const response = await fetch(`${API_URL}/plans`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch plans');
+      }
+      const data = await response.json();
+      
+      // Determine if data is the array (mock/subscription controller) or data.plans is the array (prisma controller)
+      let rawPlans: any[] = [];
+      if (Array.isArray(data)) {
+        rawPlans = data;
+      } else if (data.plans && Array.isArray(data.plans)) {
+        rawPlans = data.plans;
+      }
+
+      // Map backend structure to frontend Plan interface
+      return rawPlans.map((p: any) => ({
+        id: p.id.toString(),
+        name: p.name,
+        // Backend might send price (prisma) or priceCents (mock/user api)
+        // Prefer priceCents if available, otherwise price
+        priceCents: p.priceCents !== undefined ? p.priceCents : p.price,
+        // Backend might send intervalUnit (prisma) or interval (mock/user api)
+        interval: p.intervalUnit || p.interval,
+        // Features might be in description (mock) or missing. Enriched in the component.
+        features: []
+      }));
+    } catch (error) {
+      console.error("Error fetching plans:", error);
+      return [];
+    }
+  }
+};
