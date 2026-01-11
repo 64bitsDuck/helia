@@ -19,16 +19,23 @@ enum TokenScope {
   PASSWORD_RESET @map("PASSWORD_RESET")
 }
 
+enum IntervalUnit {
+  day
+  week
+  month
+  year
+}
+
 model User {
-  id        BigInt    @id @default(autoincrement()) @db.BigInt
-  firstName String    @map("first_name") @db.VarChar(100)
-  lastName  String    @map("last_name") @db.VarChar(100)
-  email     String    @unique @db.VarChar(255)
-  password  String    @db.VarChar(255)
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
-  deletedAt DateTime? @map("deleted_at")
-  token     Token?
+  id        BigInt     @id @default(autoincrement()) @db.BigInt
+  firstName String     @map("first_name") @db.VarChar(100)
+  lastName  String     @map("last_name") @db.VarChar(100)
+  email     String     @unique @db.VarChar(255)
+  password  String     @db.VarChar(255)
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+  deletedAt DateTime?  @map("deleted_at")
+  token     Token[]
   roles     UserRole[]
 
   @@map("users")
@@ -38,7 +45,7 @@ model Token {
   id        BigInt     @id @default(autoincrement()) @db.BigInt
   hash      Bytes      @db.Binary(32)
   user      User       @relation(fields: [userId], references: [id])
-  userId    BigInt     @unique @map("user_id") @db.BigInt
+  userId    BigInt     @map("user_id") @db.BigInt
   expiry    DateTime?  @map("expiry")
   scope     TokenScope @map("scope")
   createdAt DateTime   @default(now()) @map("created_at")
@@ -47,9 +54,9 @@ model Token {
 }
 
 model Role {
-  id        Int    @id @default(autoincrement()) @db.Int
-  name      String    @unique @db.VarChar(100)
-  createdAt DateTime  @default(now()) @map("created_at")
+  id        Int        @id @default(autoincrement()) @db.Int
+  name      String     @unique @db.VarChar(100)
+  createdAt DateTime   @default(now()) @map("created_at")
   users     UserRole[]
 
   @@map("roles")
@@ -76,4 +83,16 @@ model Contact {
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("contacts")
+}
+
+model Plan {
+  id            Int          @id @default(autoincrement()) @db.Int
+  name          String       @unique @db.VarChar(50) @map("name")
+  price         Int          @db.Int @map("price")
+  currency      String       @db.VarChar(3) @map("currency")
+  intervalUnit  IntervalUnit @map("interval_unit")
+  intervalCount Int          @db.Int @default(1) @map("interval_count")
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  @@map("plans")
 }

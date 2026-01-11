@@ -14,6 +14,7 @@ import subscriptionRoutes from './routes/subscriptionRoutes';
 import userRoutes from './routes/userRoutes';
 import authRoutes from './routes/authRoutes';
 import contactRoutes from './routes/contactRoutes';
+import planRoutes from './routes/planRoutes';
 
 dotenv.config();
 
@@ -29,7 +30,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/subscriptions', subscriptionRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/contact', contactRoutes);
-
+app.use('/api/plans', planRoutes);
 // Root Endpoint
 app.get('/', (req, res) => {
   res.json({ 
@@ -71,8 +72,6 @@ app.use((req, res) => {
 app.listen(PORT, () => {
   console.log(`
     🚀 Hélia API Server running on port ${PORT}
-    - Users: http://localhost:${PORT}/api/users
-    - Plans: http://localhost:${PORT}/api/subscriptions/plans
   `);
 });
 
