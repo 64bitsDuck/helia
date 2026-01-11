@@ -4,6 +4,8 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { Home } from './pages/Home';
 import { Placeholder } from './pages/Placeholder';
+import { MentionsLegales } from './pages/Legal';
+
 
 // Scroll to top on route change
 const ScrollToTop = () => {
@@ -29,7 +31,7 @@ const App: React.FC = () => {
             <Route path="/blog" element={<Placeholder title="Le Blog Hélia" />} />
             <Route path="/login" element={<Placeholder title="Connexion" />} />
             <Route path="/register" element={<Placeholder title="Inscription" />} />
-            <Route path="/legal" element={<Placeholder title="Mentions Légales" />} />
+            <Route path="/Legal" element={<MentionsLegales />} />
             <Route path="/privacy" element={<Placeholder title="Politique de Confidentialité" />} />
             <Route path="/cookies" element={<Placeholder title="Gestion des Cookies" />} />
           </Routes>
