@@ -13,15 +13,86 @@ datasource db {
   provider = "mysql"
 }
 
-model Users {
-  id          Int          @id @default(autoincrement()) @db.BigInt
-  firstName   String       @map("first_name") @db.VarChar(100)
-  lastName    String       @map("last_name") @db.VarChar(100)
-  email       String       @unique @db.VarChar(255)
-  password    String       @db.VarChar(255)
-  createdAt   DateTime     @default(now()) @map("created_at")
-  updatedAt   DateTime     @updatedAt @map("updated_at")
-  deletedAt   DateTime?    @map("deleted_at")
+enum TokenScope {
+  AUTHENTICATION @map("AUTHENTICATION")
+  ACTIVATION     @map("ACTIVATION")
+  PASSWORD_RESET @map("PASSWORD_RESET")
+}
+
+enum IntervalUnit {
+  day
+  week
+  month
+  year
+}
+
+model User {
+  id        BigInt     @id @default(autoincrement()) @db.BigInt
+  firstName String     @map("first_name") @db.VarChar(100)
+  lastName  String     @map("last_name") @db.VarChar(100)
+  email     String     @unique @db.VarChar(255)
+  password  String     @db.VarChar(255)
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+  deletedAt DateTime?  @map("deleted_at")
+  token     Token[]
+  roles     UserRole[]
 
   @@map("users")
+}
+
+model Token {
+  id        BigInt     @id @default(autoincrement()) @db.BigInt
+  hash      Bytes      @db.Binary(32)
+  user      User       @relation(fields: [userId], references: [id])
+  userId    BigInt     @map("user_id") @db.BigInt
+  expiry    DateTime?  @map("expiry")
+  scope     TokenScope @map("scope")
+  createdAt DateTime   @default(now()) @map("created_at")
+
+  @@map("tokens")
+}
+
+model Role {
+  id        Int        @id @default(autoincrement()) @db.Int
+  name      String     @unique @db.VarChar(100)
+  createdAt DateTime   @default(now()) @map("created_at")
+  users     UserRole[]
+
+  @@map("roles")
+}
+
+model UserRole {
+  id        BigInt   @id @default(autoincrement()) @db.BigInt
+  user      User     @relation(fields: [userId], references: [id])
+  userId    BigInt   @map("user_id") @db.BigInt
+  role      Role     @relation(fields: [roleId], references: [id])
+  roleId    Int      @map("role_id") @db.Int
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, roleId])
+  @@map("user_roles")
+}
+
+model Contact {
+  id        BigInt   @id @default(autoincrement()) @db.BigInt
+  name      String   @db.VarChar(100)
+  email     String   @db.VarChar(255)
+  subject   String   @db.VarChar(255)
+  message   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("contacts")
+}
+
+model Plan {
+  id            Int          @id @default(autoincrement()) @db.Int
+  name          String       @unique @db.VarChar(50) @map("name")
+  price         Int          @db.Int @map("price")
+  currency      String       @db.VarChar(3) @map("currency")
+  intervalUnit  IntervalUnit @map("interval_unit")
+  intervalCount Int          @db.Int @default(1) @map("interval_count")
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  @@map("plans")
 }

@@ -4,6 +4,11 @@ default:
   tags:
     - dind
 
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+
 stages:
   - install
   - build
