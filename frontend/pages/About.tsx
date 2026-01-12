@@ -8,7 +8,7 @@ import {
   ChevronRight
 } from "lucide-react";
 
-const AboutPage = () => {
+const About = () => {
   return (
     <div className="flex flex-col w-full">
       {/* HERO STORYTELLING - Technique de "Hero's Journey" */}
@@ -429,4 +429,4 @@ const AboutPage = () => {
   );
 };
 
-export default AboutPage;
+export default About;
