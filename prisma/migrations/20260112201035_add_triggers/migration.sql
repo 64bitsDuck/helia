@@ -75,3 +75,22 @@ BEGIN
         (NEW.`id`, v_default_plan_id, 'active', NOW(), DATE_ADD(NOW(), INTERVAL 1 MONTH), FALSE);
     END IF;
 END;
+
+DROP TRIGGER IF EXISTS `trg_protect_finished_payments`;
+CREATE TRIGGER `trg_protect_finished_payments`
+BEFORE UPDATE ON `payments`
+FOR EACH ROW
+BEGIN
+    IF OLD.`status` IN ('SUCCEEDED', 'FAILED', 'REFUNDED') 
+       AND NEW.`status` != 'REFUNDED'
+       AND NEW.`subscription_id` = OLD.`subscription_id`
+    THEN
+        SIGNAL SQLSTATE '45000' 
+        SET MESSAGE_TEXT = 'Sécurité: Impossible de modifier un paiement déjà finalisé.';
+    END IF;
+
+    IF OLD.`amount` != NEW.`amount` THEN
+        SIGNAL SQLSTATE '45000' 
+        SET MESSAGE_TEXT = "Sécurité: Le montant d'un paiement ne peut jamais être modifié.";
+    END IF;
+END;

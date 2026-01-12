@@ -35,6 +35,13 @@ enum SubscriptionEventType {
   reactivation
 }
 
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
 model User {
   id        BigInt     @id @default(autoincrement()) @db.BigInt
   firstName String     @map("first_name") @db.VarChar(100)
@@ -45,10 +52,12 @@ model User {
   updatedAt DateTime   @default(now()) @updatedAt @map("updated_at") @db.DateTime(3)
   deletedAt DateTime?  @map("deleted_at") @db.DateTime(3)
 
+  // Relations
   token     Token[]
   roles     UserRole[]
   subscriptions Subscription[] @relation(map: "fk_sub_user")
   subscriptionHistories SubscriptionHistory[] @relation(map: "fk_hist_user")
+  payments Payment[] @relation(map: "fk_payment_user")
 
   @@map("users")
 }
@@ -71,6 +80,8 @@ model Role {
   id        Int        @id @default(autoincrement()) @db.Int
   name      String     @unique(map: "roles_name_key") @map("name") @db.VarChar(100)
   createdAt DateTime   @default(now()) @map("created_at")
+
+  // Relations
   users     UserRole[]
 
   @@map("roles")
@@ -81,6 +92,8 @@ model UserRole {
   userId    BigInt   @map("user_id") @db.BigInt
   roleId    Int      @map("role_id") @db.Int
   createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+
+  // Relations
   user      User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "user_roles_user_id_fkey")
   role      Role     @relation(fields: [roleId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "user_roles_role_id_fkey")
 
@@ -109,6 +122,7 @@ model Plan {
   active        Boolean      @default(true) @map("active")
   createdAt     DateTime     @default(now()) @map("created_at") @db.DateTime(3)
 
+  // Relations
   subscriptions Subscription[] @relation(map: "fk_sub_plan")
   subscriptionHistories SubscriptionHistory[] @relation(map: "fk_hist_plan")
 
@@ -129,6 +143,9 @@ model Subscription {
   autoRenew         Boolean @default(true) @map("auto_renew")
   createdAt DateTime @default(now()) @map("created_at") @db.DateTime(0)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
+  
+  // Relations
+  payments Payment[] @relation(map: "fk_payment_sub")
 
   @@index([status], map: "idx_sub_status")
   @@index([currentPeriodEnd], map: "idx_sub_end_date")
@@ -150,4 +167,22 @@ model SubscriptionHistory {
   createdAt   DateTime              @default(now()) @map("created_at") @db.DateTime(0)
 
   @@map("subscription_history")
+}
+
+model Payment {
+  id                    BigInt         @id @default(autoincrement())
+  user                  User           @relation(fields: [userId], references: [id], map: "fk_payment_user")
+  userId                BigInt         @map("user_id")
+  subscription          Subscription?  @relation(fields: [subscriptionId], references: [id], map: "fk_payment_sub")
+  subscriptionId        BigInt?        @map("subscription_id")
+  amount                Int
+  currency              String         @default("EUR") @db.VarChar(3)
+  status                PaymentStatus  @default(PENDING)
+  provider              String         @default("FAKE") @db.VarChar(50)
+  providerTransactionId String?        @map("provider_transaction_id") @db.VarChar(255)
+  createdAt             DateTime       @default(now()) @map("created_at") @db.DateTime(3)
+
+  @@index([userId], map: "idx_payment_user")
+  @@index([status], map: "idx_payment_status")
+  @@map("payments")
 }
