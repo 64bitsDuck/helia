@@ -4,20 +4,16 @@
  */
 
 import { Router } from 'express';
-import { getPlans, getUserSubscription, getBillingSchedule } from '../controllers/subscriptionController';
+import { cancelSubscription, createSubscription } from '../controllers/subscriptionController';
+import { requireAuth } from '../middlewares/authMiddleware';
+import { checkRole } from '../middlewares/roleMiddleware';
 
 const router = Router();
 
-// GET /api/subscriptions/plans
-// Public endpoint to list available subscription offers
-router.get('/plans', getPlans);
+// POST /api/subscriptions
+router.post('/', requireAuth, checkRole(['USER']), createSubscription);
 
-// GET /api/subscriptions/user/:userId
-// Get current subscription status for a user
-router.get('/user/:userId', getUserSubscription);
-
-// GET /api/subscriptions/user/:userId/schedule
-// Get billing schedule (échéancier) from history
-router.get('/user/:userId/schedule', getBillingSchedule);
+// POST /api/subscriptions/cancel
+router.post('/cancel', requireAuth, checkRole(['USER']), cancelSubscription);
 
 export default router;

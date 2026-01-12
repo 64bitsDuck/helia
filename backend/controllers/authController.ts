@@ -42,6 +42,8 @@ export const signinUser = async (
       token: {
         ...token,
         userId: user.id.toString(),
+        // Exclude hash from response
+        hash: undefined,
       },
     });
   } catch (error) {
