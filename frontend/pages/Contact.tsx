@@ -1,6 +1,6 @@
 import React, { useState }from "react";
 
-export default function Contact() {
+export const Contact: React.FC = () => {
   const [form, setForm] = useState({ 
     prenom: "", 
     nom: "", 
