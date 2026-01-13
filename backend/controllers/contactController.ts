@@ -3,14 +3,16 @@ import {prisma} from "../lib/prisma";
 import { contactSchema } from "../schemas/contact.schema";
 
 export const submitContactForm = async (req: Request<{}, {}, contactSchema>, res: Response) => {
-  const { name, email, subject, message } = req.body;
+  const { name, email, telephone, subject, agreePolicy, message } = req.body;
 
   try {
     await prisma.contact.create({
       data: {
         name,
         email,
+        telephone,
         subject,
+        agreePolicy,
         message
       }
     });

@@ -105,8 +105,10 @@ model Contact {
   id        BigInt   @id @default(autoincrement()) @db.BigInt
   name      String   @map("name") @db.VarChar(100)
   email     String   @map("email") @db.VarChar(255)
+  telephone String   @map("telephone") @db.VarChar(50)
   subject   String   @map("subject") @db.VarChar(255)
   message   String   @map("message") @db.Text
+  agreePolicy Boolean  @map("agree_policy")
   createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
 
   @@map("contacts")
