@@ -6,8 +6,7 @@ export default function Contact() {
     nom: "", 
     entreprise: "", 
     email: "", 
-    telephone: "", 
-    pays: "EU", 
+    telephone: "",
     message: "",
     agreeToPolicy: false 
   });
@@ -28,11 +27,11 @@ export default function Contact() {
       email: form.email,
       telephone: form.telephone,
       subject: form.entreprise || "Demande de contact",
-      message: `Téléphone: ${form.telephone} (${form.pays})\nEntreprise: ${form.entreprise || "Non spécifiée"}\n\n${form.message}`
+      message: form.message
     };
 
     try {
-      const response = await fetch("http://localhost:3000/api/contact", {
+      const response = await fetch(process.env.API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(contactData),
@@ -45,8 +44,7 @@ export default function Contact() {
           nom: "", 
           entreprise: "", 
           email: "", 
-          telephone: "", 
-          pays: "EU", 
+          telephone: "",
           message: "",
           agreeToPolicy: false 
         });
@@ -158,19 +156,6 @@ export default function Contact() {
             <div className="mt-2.5">
               <div className="flex rounded-md bg-white outline-1 -outline-offset-1 outline-gray-300 has-[input:focus-within]:outline-2 has-[input:focus-within]:-outline-offset-2 has-[input:focus-within]:outline-indigo-600 dark:bg-white/5 dark:outline-white/10 dark:has-[input:focus-within]:outline-indigo-500">
                 <div className="grid shrink-0 grid-cols-1 focus-within:relative">
-                  <select
-                    id="pays"
-                    name="pays"
-                    autoComplete="pays"
-                    aria-label="Pays"
-                    value={form.pays}
-                    onChange={handleChange}
-                    className="col-start-1 row-start-1 w-full appearance-none rounded-md py-2 pr-7 pl-3.5 text-base text-gray-500 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-transparent dark:text-gray-400 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
-                  >
-                    <option>EU</option>
-                    <option>CA</option>
-                    <option>US</option>
-                  </select>
                   <svg
                     className="pointer-events-none col-start-1 row-start-1 mr-2 size-5 self-center justify-self-end text-gray-500 sm:size-4 dark:text-gray-400"
                     viewBox="0 0 16 16"
