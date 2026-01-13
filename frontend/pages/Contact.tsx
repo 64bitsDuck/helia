@@ -83,28 +83,28 @@ export const Contact: React.FC = () => {
         </p>
       </div>
       <form onSubmit={handleSubmit} className="mx-auto mt-16 max-w-xl sm:mt-20">
-        <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 ">
           <div>
-            <label htmlFor="prenom" className="block text-sm/6 font-semibold text-gray-900 ">
-              Prénom *
+            <label htmlFor="prenom" className="block text-sm/6 font-semibold text-gray-900">
+              Prénom <span className="text-red-600">*</span>
             </label>
             <div className="mt-2.5">
               <input
-                id="prenom"
-                name="prenom"
-                type="text"
-                placeholder="Hypolite"
-                autoComplete="given-name"
-                value={form.prenom}
-                onChange={handleChange}
-                required
-                className="block w-full rounded-md bg-white px-3.5 py-2 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600"
+              id="prenom"
+              name="prenom"
+              type="text"
+              placeholder="Hypolite"
+              autoComplete="given-name"
+              value={form.prenom}
+              onChange={handleChange}
+              required
+              className="block w-full rounded-md bg-white px-3.5 py-2 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 border placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600"
               />
             </div>
           </div>
           <div>
             <label htmlFor="nom" className="block text-sm/6 font-semibold text-gray-900">
-              Nom *
+              Nom <span className="text-red-600">*</span>
             </label>
             <div className="mt-2.5">
               <input
@@ -116,7 +116,7 @@ export const Contact: React.FC = () => {
                 value={form.nom}
                 onChange={handleChange}
                 required
-                className="block w-full rounded-md bg-white px-3.5 py-2 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600"
+                className="block w-full rounded-md bg-white px-3.5 py-2 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 border placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600"
               />
             </div>
           </div>
@@ -132,13 +132,13 @@ export const Contact: React.FC = () => {
                 autoComplete="organization"
                 value={form.entreprise}
                 onChange={handleChange}
-                className="block w-full rounded-md bg-white px-3.5 py-2 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600"
+                className="block w-full rounded-md bg-white px-3.5 py-2 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 border placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600"
               />
             </div>
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="email" className="block text-sm/6 font-semibold text-gray-900">
-              Email *
+              Email <span className="text-red-600">*</span>
             </label>
             <div className="mt-2.5">
               <input
@@ -150,32 +150,32 @@ export const Contact: React.FC = () => {
                 value={form.email}
                 onChange={handleChange}
                 required
-                className="block w-full rounded-md bg-white px-3.5 py-2 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600"
+                className="block w-full rounded-md bg-white px-3.5 py-2 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 border placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600"
               />
             </div>
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="telephone" className="block text-sm/6 font-semibold text-gray-900">
-                Numéro de téléphone *
+                Numéro de téléphone <span className="text-red-600">*</span>
             </label>
             <div className="mt-2.5">
               <div className="flex rounded-md bg-white outline-1 -outline-offset-1 outline-gray-300 has-[input:focus-within]:outline-2 has-[input:focus-within]:-outline-offset-2 has-[input:focus-within]:outline-indigo-600 focus:outline-indigo-600">
                 <input
                   id="telephone"
                   name="telephone"
-                  type="text"
+                  type="tel"
                   placeholder="06 12 34 56 78"
                   value={form.telephone}
                   onChange={handleChange}
                   required
-                  className="block w-full rounded-md bg-white px-3.5 py-2 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600"
+                  className="block w-full rounded-md bg-white px-3.5 py-2 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 border placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600"
                 />
               </div>
             </div>
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="message" className="block text-sm/6 font-semibold text-gray-900">
-              Message *
+              Message <span className="text-red-600">*</span>
             </label>
             <div className="mt-2.5">
               <textarea
@@ -186,7 +186,7 @@ export const Contact: React.FC = () => {
                 value={form.message}
                 onChange={handleChange}
                 required
-                className="block w-full rounded-md bg-white px-3.5 py-2 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600"
+                className="block w-full rounded-md bg-white px-3.5 py-2 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 border placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600"
               />
             </div>
           </div>
@@ -209,9 +209,9 @@ export const Contact: React.FC = () => {
             <label htmlFor="agree-to-policies" className="text-sm/6 text-gray-600">
               En sélectionnant ceci, vous acceptez notre{' '}
               <a href="#" className="font-semibold whitespace-nowrap text-indigo-600">
-                politique de confidentialité
+                politique de confidentialité 
               </a>
-              .
+              . <span className="text-red-600">*</span>
             </label>
           </div>
         </div>
