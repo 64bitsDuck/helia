@@ -1,60 +1,119 @@
-import { Request, Response } from 'express';
-import { PlanDTO } from '../models/Plan';
-import { SubscriptionDTO, SubscriptionHistoryDTO } from '../models/Subscription';
+import { Request, Response } from "express";
+import { prisma } from "../lib/prisma";
+import { calculateEndDate } from "../lib/date";
+import { processFakePayment } from "../services/payement.service";
 
-// --- MOCK DATABASE ---
-const MOCK_PLANS: PlanDTO[] = [
-    { id: 1, name: "Essentiel", priceCents: 999, interval: 'month', description: "Pour les familles débutantes" },
-    { id: 2, name: "Sérénité", priceCents: 1999, interval: 'month', description: "Accès illimité et visio HD" },
-    { id: 3, name: "Annuel", priceCents: 9990, interval: 'year', description: "2 mois offerts" }
-];
+export const createSubscription = async (req: Request, res: Response) => {
+  const userId = req.user?.id;
+  const { planId } = req.body;
 
-const MOCK_SUBSCRIPTIONS: SubscriptionDTO[] = [
-    {
-        id: 101,
-        userId: 1,
-        planId: 2,
-        status: 'active',
-        startDate: new Date('2023-01-15'),
-        endDate: new Date('2024-01-15')
-    }
-];
+  if (!userId || !planId) {
+    return res.status(400).json({ error: "Données manquantes" });
+  }
 
-export const getPlans = (req: Request, res: Response) => {
-    // SQL: SELECT * FROM plans
-    res.json(MOCK_PLANS);
-};
+  // Récupérer le plan
+  const plan = await prisma.plan.findUnique({ where: { id: Number(planId) } });
+  if (!plan) return res.status(404).json({ error: "Plan introuvable" });
 
-export const getUserSubscription = (req: Request, res: Response) => {
-    const userIdParam = req.params.userId;
-    const userId = parseInt(Array.isArray(userIdParam) ? userIdParam[0] : userIdParam);
-    // SQL: SELECT * FROM subscriptions WHERE user_id = ?
-    const sub = MOCK_SUBSCRIPTIONS.find(s => s.userId === userId);
-    
-    if (!sub) {
-        return res.status(404).json({ message: "Aucun abonnement actif" });
-    }
-    res.json(sub);
-};
+  const payment = await prisma.payment.create({
+    data: {
+      userId: BigInt(userId),
+      amount: plan.price,
+      currency: plan.currency,
+      status: "PENDING",
+      provider: "FAKE",
+    },
+  });
 
-export const getBillingSchedule = (req: Request, res: Response) => {
-    const userIdParam = req.params.userId;
-    const userId = parseInt(Array.isArray(userIdParam) ? userIdParam[0] : userIdParam);
-        // SQL COMPLEXITY:
-    // This endpoint simulates retrieving the billing schedule.
-    // In the real DB, this queries `subscription_history` which is populated by Triggers.
-    
-    // Mocking the history/schedule based on the user's subscription
-    const history: SubscriptionHistoryDTO[] = [
-        { id: 501, subscriptionId: 101, amountCents: 1999, eventDate: new Date('2023-01-15'), eventType: 'invoice' },
-        { id: 502, subscriptionId: 101, amountCents: 1999, eventDate: new Date('2023-02-15'), eventType: 'invoice' },
-        { id: 503, subscriptionId: 101, amountCents: 1999, eventDate: new Date('2023-03-15'), eventType: 'invoice' },
-        // ... future dates would be calculated based on interval
-    ];
-    
-    res.json({
-        userId,
-        schedule: history,
-        note: "Cet échéancier est généré depuis la table subscription_history (alimentée par Triggers)"
+  try {
+    const txResult = await processFakePayment(plan.price, plan.currency);
+
+    await prisma.$transaction(async (tx) => {
+      await tx.payment.update({
+        where: { id: payment.id },
+        data: {
+          status: "SUCCEEDED",
+          providerTransactionId: "",
+        },
+      });
+
+      // Calculs
+      const now = new Date();
+      const periodEnd = calculateEndDate(
+        now,
+        plan.intervalUnit,
+        plan.intervalCount
+      );
+      const status = "active";
+
+      // Appel SQL (Le Trigger s'occupe de l'historique)
+      await tx.$executeRaw`CALL proc_subscribe_user(
+        ${BigInt(userId)}, 
+        ${Number(planId)}, 
+        ${status}, 
+        ${now}, 
+        ${periodEnd}
+      )`;
+
+      const sub = await tx.subscription.findUnique({
+        where: { userId: BigInt(userId) },
+      });
+
+      if (sub) {
+        await tx.payment.update({
+          where: { id: payment.id },
+          data: { subscriptionId: sub.id },
+        });
+      }
     });
+
+    return res.status(201).json({ success: true });
+  } catch (error) {
+    // Si ÉCHEC du paiement
+    await prisma.payment.update({
+      where: { id: payment.id },
+      data: { status: "FAILED" },
+    });
+
+    return res.status(402).json({ error: "Paiement refusé" });
+  }
+};
+
+export const cancelSubscription = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) return res.status(401).json({ error: "Non authentifié" });
+
+    const sub = await prisma.subscription.findUnique({
+      where: { userId: BigInt(userId) },
+    });
+
+    if (!sub || sub.status !== "active") {
+      return res.status(400).json({ error: "Aucun abonnement actif" });
+    }
+
+    if (sub.cancelAtPeriodEnd) {
+      return res
+        .status(400)
+        .json({ error: "L'abonnement est déjà en cours d'annulation" });
+    }
+
+    await prisma.$executeRaw`CALL proc_cancel_subscription(${BigInt(userId)})`;
+
+    const updatedSub = await prisma.subscription.findUnique({
+      where: { userId: BigInt(userId) },
+    });
+
+    const responseData = JSON.stringify(updatedSub, (key, value) =>
+      typeof value === "bigint" ? value.toString() : value
+    );
+
+    return res.status(200).json({
+      message: "Abonnement annulé avec succès",
+      subscription: JSON.parse(responseData),
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Erreur lors de l'annulation" });
+  }
 };

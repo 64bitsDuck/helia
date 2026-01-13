@@ -61,7 +61,7 @@ export interface Plan {
   id: string;
   name: string;
   priceCents: number; 
-  interval: 'month' | 'year' | 'à vie' | 'per member / month';
+  interval: 'month' | 'year';
   features: string[];
 }
 
