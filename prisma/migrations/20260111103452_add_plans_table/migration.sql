@@ -15,4 +15,14 @@ ALTER TABLE `plans`
     ADD CONSTRAINT `chk_interval_positive` CHECK (interval_count > 0);
 
 INSERT INTO `plans` (`name`, `price`, `currency`, `interval_unit`, `interval_count`, `active`) VALUES
-    ('Gratuit', 0, 'EUR', 'month', 1, TRUE);
+    -- Offre gratuite
+    ('Gratuit', 0, 'EUR', 'month', 1, TRUE),
+
+    -- Offre familiale
+    ('Offre Familiale', 799, 'EUR', 'month', 1, TRUE),
+
+    -- Offre professionnelle (tarif par résident)
+    ('Offre Professionnelle', 449, 'EUR', 'month', 1, TRUE),
+
+    -- Offre institutionnelle (annuelle)
+    ('Offre Institutionnelle', 200000, 'EUR', 'year', 1, TRUE);

@@ -227,7 +227,7 @@ export const About: React.FC = () => {
               <div className="lg:w-1/2 relative group">
                 <div className="absolute inset-0 bg-gradient-to-r from-helia-orange to-helia-coral rounded-3xl transform rotate-2 group-hover:rotate-4 transition-transform opacity-20"></div>
                 <img 
-                  src="/security.jpg" 
+                  src="/security.png" 
                   alt="Security Shield" 
                   className="relative rounded-3xl shadow-2xl z-10 border-4 border-white"
                 />
