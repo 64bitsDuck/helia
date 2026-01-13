@@ -28,7 +28,6 @@ export const Footer: React.FC = () => {
               <li><Link to="/" className="hover:text-helia-coral">Accueil</Link></li>
               <li><Link to="/pricing" className="hover:text-helia-coral">Nos Offres</Link></li>
               <li><Link to="/about" className="hover:text-helia-coral">À propos</Link></li>
-              <li><Link to="/blog" className="hover:text-helia-coral">Blog</Link></li>
             </ul>
           </div>
 

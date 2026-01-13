@@ -1,19 +1,19 @@
+import React from 'react';
 import {
-  ArrowRight,
   Brain,
   Users,
-  Zap,
   Shield,
-  Video,
+  Smartphone,
+  Mic,
+  Heart,
   ChevronRight
 } from "lucide-react";
 
-const About = () => {
+export const About: React.FC = () => {
   return (
     <div className="flex flex-col w-full">
-      {/* HERO STORYTELLING - Technique de "Hero's Journey" */}
+      {/* HERO STORYTELLING */}
       <section className="relative overflow-hidden bg-white pt-20 pb-24 lg:pt-32 lg:pb-40">
-        {/* Animated background elements - Plus visibles maintenant */}
         <div className="absolute top-20 left-10 w-72 h-72 bg-helia-coral/20 rounded-full blur-3xl animate-pulse"></div>
         <div className="absolute bottom-20 right-10 w-96 h-96 bg-helia-orange/20 rounded-full blur-3xl animate-pulse"></div>
         <div
@@ -40,7 +40,6 @@ const About = () => {
             non l'inverse.
           </p>
 
-          {/* Stats emotionnels - Technique de "Social Proof" */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
             <div className="bg-gradient-to-br from-helia-coral/10 to-helia-pink/10 backdrop-blur-md rounded-2xl p-6 border border-helia-coral/20 hover:border-helia-coral/40 transition-all">
               <div className="text-4xl font-bold text-helia-coral mb-2">
@@ -59,36 +58,21 @@ const About = () => {
           </div>
         </div>
 
-        {/* Scroll indicator */}
         <div
           className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce cursor-pointer"
           onClick={() => {
-            // Find the next section after the current hero
-            const heroSection = document.querySelector(
-              "section.relative.overflow-hidden.bg-white"
-            );
-            if (heroSection) {
-              const nextSectionTop =
-                heroSection.getBoundingClientRect().bottom + window.scrollY;
-              window.scrollTo({
-                top: nextSectionTop, // Scroll to the bottom of hero section
-                behavior: "smooth",
-              });
-            } else {
-              // Fallback
-              window.scrollTo({ top: window.innerHeight, behavior: "smooth" });
-            }
+            const nextSection = document.getElementById('problem-section');
+            nextSection?.scrollIntoView({ behavior: 'smooth' });
           }}
         >
           <ChevronRight className="w-8 h-8 text-helia-coral transform rotate-90" />
         </div>
       </section>
 
-      {/* STORYTELLING SECTION - Technique de "Problem-Agitate-Solution" */}
-      <section className="py-32 bg-white relative">
+      {/* PROBLEM SECTION */}
+      <section id="problem-section" className="py-32 bg-white relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            {/* Left: Le Probleme (avec emotion) */}
             <div>
               <span className="text-helia-purple font-bold text-sm uppercase tracking-wide mb-4 block">
                 Le Constat
@@ -118,156 +102,168 @@ const About = () => {
               </div>
             </div>
 
-            {/* Right: Image emotionnelle placeholder */}
             <div className="relative">
-              <div className="aspect-square rounded-3xl bg-gradient-to-br from-helia-coral/20 to-helia-purple/20 flex items-center justify-center">
-                <div className="text-center p-8">
-                  <img
-                    src="../public/seniorEnFamille.png"
-                    alt="photoSenior"
-                    className="w-90 h-90 object-cover rounded-xl shadow-lg"
-                  />
-                </div>
+              <div className="aspect-square rounded-3xl bg-gradient-to-br from-helia-coral/20 to-helia-purple/20 flex items-center justify-center overflow-hidden">
+                <img
+                  src="/seniorEnFamille.png"
+                  alt="Senior en famille"
+                  className="w-full h-full object-cover rounded-xl shadow-lg transform scale-100 hover:scale-105 transition-transform duration-700"
+                />
               </div>
-              {/* Decorative element */}
               <div className="absolute -bottom-6 -right-6 w-32 h-32 bg-helia-orange/30 rounded-full blur-2xl"></div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* QU'EST-CE QU'HELIA - Technique de "Unique Value Proposition" */}
-      <section className="py-32 bg-gradient-to-br from-gray-50 to-white relative overflow-hidden">
+      {/* NEW SOLUTION OVERHAUL: INVISIBLE TECHNOLOGY */}
+      <section className="py-32 bg-gray-50 relative overflow-hidden">
+        {/* Background Shapes */}
+        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-helia-purple/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-helia-coral/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
+
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center mb-20">
+          
+          {/* Header Vision */}
+          <div className="text-center mb-24 max-w-4xl mx-auto">
             <span className="text-helia-purple font-bold text-sm uppercase tracking-wide mb-4 block">
-              La Solution
+              Notre Vision
             </span>
-            <h2 className="text-4xl md:text-5xl font-serif font-bold text-gray-900 mb-6">
-              Hélia : Votre Assistant de Vie Numérique
+            <h2 className="text-4xl md:text-6xl font-serif font-bold text-gray-900 mb-8">
+              La technologie <span className="text-transparent bg-clip-text bg-gradient-to-r from-helia-purple to-helia-magenta">invisible</span>
             </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Plus qu'une application, Hélia est le pont entre les générations,
-              l'autonomie retrouvée, et la sérénité au quotidien.
+            <p className="text-xl md:text-2xl text-gray-600 leading-relaxed">
+              Nous avons supprimé les interfaces complexes, les menus infinis et les claviers minuscules. 
+              Avec Hélia, l'écran disparaît pour laisser place à l'humain.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div className="bg-white rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border-t-4 border-helia-coral">
-              <div className="w-16 h-16 bg-helia-coral/20 rounded-2xl flex items-center justify-center mb-6">
-                <Brain className="w-8 h-8 text-helia-coral" />
+          <div className="space-y-32">
+            
+            {/* FEATURE 1: SENIOR EXPERIENCE (Voice First) */}
+            <div className="flex flex-col lg:flex-row items-center gap-16">
+              <div className="lg:w-1/2 relative group">
+                <div className="absolute inset-0 bg-gradient-to-r from-helia-coral to-helia-pink rounded-3xl transform rotate-3 group-hover:rotate-6 transition-transform opacity-20"></div>
+                <img 
+                  src="/helia_phone_hold.png" 
+                  alt="Tablet Interface" 
+                  className="relative rounded-3xl shadow-2xl z-10 border-4 border-white"
+                />
+                <div className="absolute -bottom-6 -left-6 bg-white p-4 rounded-xl shadow-lg z-20 flex items-center gap-3 animate-bounce-slow">
+                  <div className="bg-helia-coral/20 p-2 rounded-full">
+                    <Mic className="text-helia-coral w-6 h-6" />
+                  </div>
+                  <span className="font-bold text-gray-800">"Hélia, appelle ma fille"</span>
+                </div>
               </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-4">
-                Intelligence Empathique
-              </h3>
-              <p className="text-gray-600 leading-relaxed">
-                Une IA qui comprend le contexte émotionnel et s'adapte à chaque
-                utilisateur
-              </p>
+              <div className="lg:w-1/2">
+                <div className="w-16 h-16 bg-helia-coral/10 rounded-2xl flex items-center justify-center mb-6">
+                  <Brain className="w-8 h-8 text-helia-coral" />
+                </div>
+                <h3 className="text-3xl font-bold text-gray-900 mb-4">Pour les Seniors :<br/>La simplicité de la voix</h3>
+                <p className="text-lg text-gray-600 leading-relaxed mb-6">
+                  Plus besoin de toucher l'écran ou de comprendre des icônes abstraites. Hélia comprend le langage naturel, l'hésitation et le contexte.
+                </p>
+                <ul className="space-y-3">
+                  <li className="flex items-center text-gray-700">
+                    <span className="w-2 h-2 bg-helia-coral rounded-full mr-3"></span>
+                    Commandes vocales intuitives
+                  </li>
+                  <li className="flex items-center text-gray-700">
+                    <span className="w-2 h-2 bg-helia-coral rounded-full mr-3"></span>
+                    Contraste adapté et typographie lisible
+                  </li>
+                  <li className="flex items-center text-gray-700">
+                    <span className="w-2 h-2 bg-helia-coral rounded-full mr-3"></span>
+                    Aucun apprentissage nécessaire
+                  </li>
+                </ul>
+              </div>
             </div>
 
-            <div className="bg-white rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border-t-4 border-helia-purple">
-              <div className="w-16 h-16 bg-helia-purple/20 rounded-2xl flex items-center justify-center mb-6">
-                <Shield className="w-8 h-8 text-helia-purple" />
+            {/* FEATURE 2: FAMILY EXPERIENCE (App Companion) */}
+            <div className="flex flex-col lg:flex-row-reverse items-center gap-16">
+              <div className="lg:w-1/2 relative group">
+                <div className="absolute inset-0 bg-gradient-to-r from-helia-purple to-helia-magenta rounded-3xl transform -rotate-3 group-hover:-rotate-6 transition-transform opacity-20"></div>
+                <img 
+                  src="/family.jpg" 
+                  alt="Family" 
+                  className="relative rounded-3xl shadow-2xl z-10 border-4 border-white"
+                />
+                 <div className="absolute top-10 -right-6 bg-white p-4 rounded-xl shadow-lg z-20 flex items-center gap-3">
+                  <div className="bg-helia-purple/20 p-2 rounded-full">
+                    <Heart className="text-helia-purple w-6 h-6" />
+                  </div>
+                  <span className="font-bold text-gray-800">Mamie va bien ❤️</span>
+                </div>
               </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-4">
-                Sécurité Totale
-              </h3>
-              <p className="text-gray-600 leading-relaxed">
-                Données chiffrées, conformité RGPD, réseau familial privé et
-                sécurisé
-              </p>
+              <div className="lg:w-1/2">
+                <div className="w-16 h-16 bg-helia-purple/10 rounded-2xl flex items-center justify-center mb-6">
+                  <Smartphone className="w-8 h-8 text-helia-purple" />
+                </div>
+                <h3 className="text-3xl font-bold text-gray-900 mb-4">Pour la Famille :<br/>Le lien, où que vous soyez</h3>
+                <p className="text-lg text-gray-600 leading-relaxed mb-6">
+                  Une application compagnon pour les enfants et petits-enfants. Partagez des photos, gérez les rendez-vous médicaux et veillez sur vos proches à distance.
+                </p>
+                <ul className="space-y-3">
+                  <li className="flex items-center text-gray-700">
+                    <span className="w-2 h-2 bg-helia-purple rounded-full mr-3"></span>
+                    Fil d'actualité familial privé
+                  </li>
+                  <li className="flex items-center text-gray-700">
+                    <span className="w-2 h-2 bg-helia-purple rounded-full mr-3"></span>
+                    Gestion administrative déléguée
+                  </li>
+                  <li className="flex items-center text-gray-700">
+                    <span className="w-2 h-2 bg-helia-purple rounded-full mr-3"></span>
+                    Notifications de bien-être
+                  </li>
+                </ul>
+              </div>
             </div>
 
-            <div className="bg-white rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border-t-4 border-helia-orange">
-              <div className="w-16 h-16 bg-helia-orange/20 rounded-2xl flex items-center justify-center mb-6">
-                <Users className="w-8 h-8 text-helia-orange" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-4">
-                Multi-générationnel
-              </h3>
-              <p className="text-gray-600 leading-relaxed">
-                Une plateforme pour toute la famille, des grands-parents aux
-                petits-enfants
-              </p>
-            </div>
-
-            <div className="bg-white rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border-t-4 border-helia-magenta">
-              <div className="w-16 h-16 bg-helia-magenta/20 rounded-2xl flex items-center justify-center mb-6">
-                <Zap className="w-8 h-8 text-helia-magenta" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-4">
-                Solution Tout-en-Un
-              </h3>
-              <p className="text-gray-600 leading-relaxed">
-                Communication, santé, administratif, maison connectée : tout
-                dans une seule app
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="mt-12 text-center max-w-4xl mx-auto">
-          <p className="text-lg text-gray-600 leading-relaxed">
-            <strong className="text-helia-purple">Hélia</strong> est un compagnon numérique intelligent destiné <span className="text-helia-coral font-semibold">aux personnes agées</span>, <span className="text-helia-coral font-semibold">à mobilité réduite</span> ou simplement <span className="text-helia-coral font-semibold">anxieuses de la technologie</span>
-              . Elle combine la <span className="text-helia-purple font-semibold">puissance</span> d'une IA conversationnelle et la <span className="text-helia-purple font-semibold">simplicité</span> d'un assistant vocal <span className="text-helia-purple font-semibold">mais va bien plus loin</span> car elle crée: 
-          </p>
-          <ul className="list-disc list-inside text-gray-600 mt-4 space-y-2 text-lg leading-relaxed">
-            <li>Un canal d’interaction totalement nouveau : multimodal + adaptatif</li>
-            <li>Un assistant émotionnel, pas seulement technique</li>
-            <li>Un accompagnant de vie numérique</li>
-            <li>Une technologie réellement inclusive</li>
-            <li>Un système d’aide autonome</li>
-            <li>Une interface unique qui remplace 6-8 solutions existantes</li>
-          </ul>
-          <p className="text-gray-600 mt-6 text-lg leading-relaxed">
-              Chaque jour avec Hélia devient plus simple, plus sûr et plus humain. Elle n’est pas juste un outil : c’est <span className="text-helia-coral font-semibold">un partenaire de vie</span>, toujours présent pour rapprocher les familles et libérer les esprits des complexités du numérique.
-          </p>
-        </div>
-        {/* Background decoration */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-helia-purple/10 rounded-full blur-3xl"></div>
-      </section>
-
-      {/* TABLEAU COMPARATIF - Technique de "Competitive Advantage" */}
-      <section className="py-32 bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-
-          <div className="text-center mb-16">
-            <span className="text-helia-purple font-bold text-sm uppercase tracking-wide mb-4 block">
-              Pourquoi Hélia
-            </span>
-            <h2 className="text-4xl md:text-5xl font-serif font-bold text-gray-900 mb-6">
-              Une solution <span className="text-helia-coral">globale</span>,
-              pas une demi-mesure
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Là où les autres se spécialisent, Hélia unifie. Découvrez ce qui
-              nous rend uniques.
-            </p>
-          </div>
-
-          <div className="relative">
-            <div className="aspect-rectangle rounded-3xl bg-gradient-to-br from-helia-coral/20 to-helia-purple/20 flex items-center justify-center">
-              <div className="text-center p-8">
-                <img
-                  src="../public/comparatifHelia.png"
-                  alt="photoSenior"
-                  className="w-150 h-90 object-cover rounded-xl shadow-lg"
+             {/* FEATURE 3: SECURITY & TRUST */}
+            <div className="flex flex-col lg:flex-row items-center gap-16">
+              <div className="lg:w-1/2 relative group">
+                <div className="absolute inset-0 bg-gradient-to-r from-helia-orange to-helia-coral rounded-3xl transform rotate-2 group-hover:rotate-4 transition-transform opacity-20"></div>
+                <img 
+                  src="/security.jpg" 
+                  alt="Security Shield" 
+                  className="relative rounded-3xl shadow-2xl z-10 border-4 border-white"
                 />
               </div>
+              <div className="lg:w-1/2">
+                <div className="w-16 h-16 bg-helia-orange/10 rounded-2xl flex items-center justify-center mb-6">
+                  <Shield className="w-8 h-8 text-helia-orange" />
+                </div>
+                <h3 className="text-3xl font-bold text-gray-900 mb-4">Confiance Absolue :<br/>Données et Sécurité</h3>
+                <p className="text-lg text-gray-600 leading-relaxed mb-6">
+                  Parce que la vie privée de nos aînés est sacrée, Hélia est construite comme un coffre-fort numérique.
+                </p>
+                <div className="grid grid-cols-1 gap-4">
+                  <div className="flex items-start bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                     <Users className="w-6 h-6 text-helia-orange mt-1 mr-3" />
+                     <div>
+                        <h4 className="font-bold text-gray-900">Réseau Fermé</h4>
+                        <p className="text-sm text-gray-500">Seuls les membres invités par la famille peuvent interagir.</p>
+                     </div>
+                  </div>
+                  <div className="flex items-start bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                     <Shield className="w-6 h-6 text-helia-orange mt-1 mr-3" />
+                     <div>
+                        <h4 className="font-bold text-gray-900">Chiffrement RGPD</h4>
+                        <p className="text-sm text-gray-500">Toutes les données de santé et conversations sont chiffrées de bout en bout.</p>
+                     </div>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
 
-          <div className="mt-12 text-center">
-            <p className="text-lg text-gray-600 mb-6">
-              <strong className="text-helia-purple">Résultat :</strong> Au lieu
-              de jongler entre 4-5 applications différentes, vos proches n'en
-              utilisent qu'une seule, parfaitement adaptée à leurs besoins.
-            </p>
           </div>
         </div>
       </section>
       
-      {/* TEAM SECTION - Technique de "Human Proof & Credibility" */}
+      {/* TEAM SECTION */}
       <section className="py-32 bg-gradient-to-br from-helia-purple/10 to-helia-magenta/10 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-20">
@@ -284,77 +280,102 @@ const About = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-12">
             {/* Anastasiia */}
-            <div className="bg-white rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 text-center">
-              <img
-                src="/team/anastasiia.png"
-                alt="Nom Dev 1"
-                className="w-32 h-32 mx-auto rounded-full object-cover mb-4"
-              />
+            <div className="bg-white rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 text-center flex flex-col items-center">
+              <div className="w-32 h-32 mb-4 rounded-full overflow-hidden border-4 border-helia-purple/20">
+                <img
+                  src="/team/anastasiia.png"
+                  alt="Anastasiia"
+                  className="w-full h-full object-cover"
+                />
+              </div>
               <h3 className="text-xl font-bold text-gray-900">Anastasiia</h3>
-              <p className="text-gray-600 mt-2">Développeuse web</p>
-              <p className="text-gray-600 mt-2">Diagramme UML</p>
-              <p className="text-gray-600 mt-2"><strong className="text-helia-purple">Spécialisation :UX/UI, Front-End</strong></p>
+              <p className="text-gray-600 mt-2 font-medium">Développeuse Web</p>
+              <p className="text-gray-500 text-sm mt-1">Diagramme UML</p>
+              <div className="mt-3 inline-block bg-helia-purple/10 px-3 py-1 rounded-full">
+                <span className="text-helia-purple text-xs font-bold">UX/UI & Front-End</span>
+              </div>
             </div>
 
             {/* Wylan */}
-            <div className="bg-white rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 text-center">
-              <img
-                src="/team/wylan.png"
-                alt="Nom Dev 2"
-                className="w-32 h-32 mx-auto rounded-full object-cover mb-4"
-              />
+            <div className="bg-white rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 text-center flex flex-col items-center">
+              <div className="w-32 h-32 mb-4 rounded-full overflow-hidden border-4 border-helia-purple/20">
+                <img
+                  src="/team/wylan.png"
+                  alt="Wylan"
+                  className="w-full h-full object-cover"
+                />
+              </div>
               <h3 className="text-xl font-bold text-gray-900">Wylan</h3>
-              <p className="text-gray-600 mt-2">Business Developer</p>
-              <p className="text-gray-600 mt-2"><strong className="text-helia-purple">Spécialisation : Business Model</strong></p>
+              <p className="text-gray-600 mt-2 font-medium">Business Developer</p>
+              <div className="mt-3 inline-block bg-helia-purple/10 px-3 py-1 rounded-full">
+                <span className="text-helia-purple text-xs font-bold">Business Model</span>
+              </div>
             </div>
 
             {/* Kaia */}
-            <div className="bg-white rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 text-center">
-              <img
-                src="/team/kaia.png"
-                alt="Nom Dev 3"
-                className="w-32 h-32 mx-auto rounded-full object-cover mb-4"
-              />
+            <div className="bg-white rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 text-center flex flex-col items-center">
+               <div className="w-32 h-32 mb-4 rounded-full overflow-hidden border-4 border-helia-purple/20">
+                <img
+                  src="/team/kaia.png"
+                  alt="Kaïa"
+                  className="w-full h-full object-cover"
+                />
+              </div>
               <h3 className="text-xl font-bold text-gray-900">Kaïa</h3>
-              <p className="text-gray-600 mt-2">Adjointe au chef de projet</p>
-              <p className="text-gray-600 mt-2">UX/UI Designer & Diagramme UML</p>
-              <p className="text-gray-600 mt-2"><strong className="text-helia-purple">Spécialisation : Web Design</strong></p>
+              <p className="text-gray-600 mt-2 font-medium">Adjointe Chef de Projet</p>
+              <p className="text-gray-500 text-sm mt-1">UX/UI & UML</p>
+              <div className="mt-3 inline-block bg-helia-purple/10 px-3 py-1 rounded-full">
+                <span className="text-helia-purple text-xs font-bold">Web Design</span>
+              </div>
             </div>
 
             {/* Pierre */}
-            <div className="bg-white rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 text-center">
-              <img
-                src="/team/pierre.png"
-                alt="Nom Dev 4"
-                className="w-32 h-32 mx-auto rounded-full object-cover mb-4"
-              />
+            <div className="bg-white rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 text-center flex flex-col items-center">
+               <div className="w-32 h-32 mb-4 rounded-full overflow-hidden border-4 border-helia-purple/20">
+                <img
+                  src="/team/pierre.png"
+                  alt="Pierre"
+                  className="w-full h-full object-cover"
+                />
+              </div>
               <h3 className="text-xl font-bold text-gray-900">Pierre</h3>
-              <p className="text-gray-600 mt-2">Chef de Projet & UX/UI Designer</p>
-              <p className="text-gray-600 mt-2"><strong className="text-helia-purple">Spécialisation : Design de l’application / Business model</strong></p>
+              <p className="text-gray-600 mt-2 font-medium">Chef de Projet</p>
+              <p className="text-gray-500 text-sm mt-1">UX/UI Designer</p>
+              <div className="mt-3 inline-block bg-helia-purple/10 px-3 py-1 rounded-full">
+                <span className="text-helia-purple text-xs font-bold">App Design & Business</span>
+              </div>
             </div>
 
             {/* Florian */}
-            <div className="bg-white rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 text-center">
-              <img
-                src="/team/florian.png"
-                alt="Nom Dev 5"
-                className="w-32 h-32 mx-auto rounded-full object-cover mb-4"
-              />
+            <div className="bg-white rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 text-center flex flex-col items-center">
+               <div className="w-32 h-32 mb-4 rounded-full overflow-hidden border-4 border-helia-purple/20">
+                <img
+                  src="/team/florian.png"
+                  alt="Florian"
+                  className="w-full h-full object-cover"
+                />
+              </div>
               <h3 className="text-xl font-bold text-gray-900">Florian</h3>
-              <p className="text-gray-600 mt-2">Développeur Web</p>
-              <p className="text-gray-600 mt-2"><strong className="text-helia-purple">Spécialisation : Intégration & support technique</strong></p>
+              <p className="text-gray-600 mt-2 font-medium">Développeur Web</p>
+              <div className="mt-3 inline-block bg-helia-purple/10 px-3 py-1 rounded-full">
+                <span className="text-helia-purple text-xs font-bold">Intégration & Support</span>
+              </div>
             </div>
 
             {/* Clement */}
-            <div className="bg-white rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 text-center">
-              <img
-                src="/team/clement.png"
-                alt="Nom Dev 6"
-                className="w-32 h-32 mx-auto rounded-full object-cover mb-4"
-              />
+            <div className="bg-white rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 text-center flex flex-col items-center">
+               <div className="w-32 h-32 mb-4 rounded-full overflow-hidden border-4 border-helia-purple/20">
+                <img
+                  src="/team/clement.png"
+                  alt="Clément"
+                  className="w-full h-full object-cover"
+                />
+              </div>
               <h3 className="text-xl font-bold text-gray-900">Clément</h3>
-              <p className="text-gray-600 mt-2">Responsable Communication</p>
-              <p className="text-gray-600 mt-2"><strong className="text-helia-purple">Spécialisation : Image & diffusion</strong></p>
+              <p className="text-gray-600 mt-2 font-medium">Resp. Communication</p>
+              <div className="mt-3 inline-block bg-helia-purple/10 px-3 py-1 rounded-full">
+                <span className="text-helia-purple text-xs font-bold">Image & Diffusion</span>
+              </div>
             </div>
           </div>
         </div>
@@ -363,70 +384,6 @@ const About = () => {
         <div className="absolute top-0 left-0 w-64 h-64 bg-helia-coral/20 rounded-full blur-3xl animate-pulse"></div>
         <div className="absolute bottom-0 right-0 w-96 h-96 bg-helia-orange/20 rounded-full blur-3xl animate-pulse delay-500"></div>
       </section>
-
-
-      {/* CTA FINAL - Technique de "Urgency & FOMO" */}
-      <section className="py-32 bg-gradient-to-br from-gray-900 via-helia-purple to-helia-magenta relative overflow-hidden">
-        <div className="absolute inset-0 bg-black/40"></div>
-
-        {/* Animated particles */}
-        <div className="absolute top-20 left-20 w-64 h-64 bg-helia-coral/30 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-20 right-20 w-80 h-80 bg-helia-orange/30 rounded-full blur-3xl animate-pulse delay-1000"></div>
-
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          <h2 className="text-4xl md:text-6xl font-serif font-bold text-white mb-8 leading-tight">
-            Rejoignez la Révolution
-            <span className="block mt-4 bg-clip-text text-transparent bg-gradient-to-r from-helia-coral to-helia-orange">
-              de l'Autonomie Numérique
-            </span>
-          </h2>
-
-          <p className="text-xl md:text-2xl text-white/90 mb-12 max-w-3xl mx-auto leading-relaxed">
-            Offrez à vos proches (et à vous-même) la technologie qu'ils
-            méritent. Simple, humaine, et puissante.
-          </p>
-
-          <div className="flex flex-col sm:flex-row justify-center gap-6 mb-12">
-            <button className="px-10 py-5 bg-white text-helia-purple rounded-2xl font-bold text-lg hover:scale-105 transition-all duration-300 shadow-2xl hover:shadow-helia-coral/50 flex items-center justify-center gap-3">
-              Démarrer gratuitement
-              <ArrowRight className="w-6 h-6" />
-            </button>
-            <button className="px-10 py-5 bg-transparent border-2 border-white text-white rounded-2xl font-bold text-lg hover:bg-white/10 transition-all duration-300 flex items-center justify-center gap-3">
-              <Video className="w-6 h-6" />
-              Voir la démo complète
-            </button>
-          </div>
-
-          <div className="flex flex-wrap justify-center gap-8 text-white/80 text-sm">
-            <div className="flex items-center gap-2">
-              <div className="w-5 h-5 rounded-full bg-green-500 flex items-center justify-center">
-                <span className="text-white text-xs font-bold">✓</span>
-              </div>
-              <span>30 jours d'essai gratuit</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-5 h-5 rounded-full bg-green-500 flex items-center justify-center">
-                <span className="text-white text-xs font-bold">✓</span>
-              </div>
-              <span>Sans engagement</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-5 h-5 rounded-full bg-green-500 flex items-center justify-center">
-                <span className="text-white text-xs font-bold">✓</span>
-              </div>
-              <span>Support 7j/7</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-5 h-5 rounded-full bg-green-500 flex items-center justify-center">
-                <span className="text-white text-xs font-bold">✓</span>
-              </div>
-              <span>Installation en 3 minutes</span>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 };
-
-export default About;
