@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from 'react-router-dom';
 import { MOCK_PLANS } from '../constants';
 import { planService } from "../services/plan.service";
 import { Plan } from "../types";
-import { Construction } from 'lucide-react';
+import { Loader2, Plus, Minus } from 'lucide-react';
 
-// Helper to enrich API plans with features (since DB does not store them yet)
+// Helper to enrich API plans with features (since DB might not store them yet)
 const enrichPlanWithFeatures = (plan: Plan): Plan => {
   // Try to find a matching mock plan by name to get features
   const mockMatch = MOCK_PLANS.find(m => 
@@ -29,21 +30,60 @@ const enrichPlanWithFeatures = (plan: Plan): Plan => {
 
 // Helper to translate/format intervals from API
 const formatInterval = (interval: string) => {
-    // If it already contains a slash or space, assume it's pre-formatted
-    if (interval.includes('/') || interval.includes(' ')) return interval;
-    
+    // Clean up if it already has slash
+    const cleanInterval = interval.replace(/^\/\s*/, '').trim();
+
     const map: Record<string, string> = {
-      'day': '/ jour',
-      'week': '/ semaine',
-      'month': '/ mois',
-      'year': '/ an',
+      'day': 'jour',
+      'week': 'semaine',
+      'month': 'mois',
+      'year': 'an',
     };
-    return map[interval] || `/${interval}`;
+    return map[cleanInterval] || cleanInterval;
 };
 
-export const Pricing: React.FC = () => {
-  const [plans, setPlans] = useState<Plan[]>([]);
-  const [loading, setLoading] = useState(true);
+// FAQ Data Content
+const FAQ_ITEMS = [
+    {
+      question: "Est-ce que je suis engagé sur la durée ?",
+      answer: "Non, la liberté est essentielle chez Hélia. Nos offres grand public (Free et Famille) sont sans engagement. Vous pouvez mettre en pause ou résilier votre abonnement à tout moment depuis votre espace client, sans frais cachés. Seules les offres Institutionnelles peuvent faire l'objet d'un contrat annuel spécifique."
+    },
+    {
+      question: "Comment fonctionne la période d'essai gratuite ?",
+      answer: "L'offre 'Familiale' propose un essai vous permettant de tester l'intégralité des fonctionnalités Hélia pendant 4 semaines (30 jours). Aucune carte bancaire n'est requise à l'inscription. À la fin de cette période, vous pourrez choisir de poursuivre l'offre Famille pour conserver toutes les fonctionnalités, ou rester sur une version limitée gratuite."
+    },
+    {
+      question: "Mon parent n'est pas à l'aise avec la technologie, est-ce adapté ?",
+      answer: "Absolument. Hélia a été co-conçu avec des ergonomes spécialisés en gérontologie. L'interface pour le senior est épurée au maximum : pas de menus complexes, boutons larges, contrastes élevés. De plus, vous pouvez gérer son compte à distance (ajout de contacts, réglages) pour qu'il n'ait rien à faire techniquement."
+    },
+    {
+      question: "Quel matériel (tablette, téléphone) faut-il posséder ?",
+      answer: "Hélia est une application universelle. Elle fonctionne sur n'importe quelle tablette (iPad, Android), smartphone ou ordinateur récent. Vous n'avez pas besoin d'acheter une tablette propriétaire coûteuse. Nous recommandons simplement une tablette avec un écran de 10 pouces pour un confort visuel optimal pour le senior."
+    },
+    {
+      question: "Mes données et photos sont-elles privées (RGPD) ?",
+      answer: "La confidentialité est notre priorité absolue. Vos échanges, photos et données personnelles sont chiffrés et stockés sur des serveurs sécurisés situés en France. Nous sommes en conformité totale avec le RGPD. Contrairement à de nombreux réseaux sociaux gratuits, nous ne vendons aucune de vos données à des tiers publicitaires."
+    },
+    {
+      question: "Je représente un EHPAD ou une mairie, avez-vous des offres spécifiques ?",
+      answer: "Oui, nous proposons des offres B2B dédiées. Pour les EHPAD, nous offrons un tableau de bord de gestion de flotte et une tarification dégressive par résident. Pour les collectivités, nous proposons des modules d'intégration pour les sites municipaux (CCAS). Contactez notre équipe commerciale pour un devis sur mesure."
+    },
+    {
+      question: "Que se passe-t-il si j'ai besoin d'aide pour l'installation ?",
+      answer: "Nous sommes là pour vous. Notre centre d'aide en ligne propose des tutoriels vidéo pas à pas. Pour les abonnés 'Famille', vous bénéficiez d'un support prioritaire par chat et email 7j/7. Nous pouvons même organiser une session d'accompagnement à distance pour vous aider à configurer la tablette du senior."
+    }
+  ];
+  
+
+  export const Pricing: React.FC = () => {
+    const [plans, setPlans] = useState<Plan[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+    const navigate = useNavigate();
+  
+    const toggleFaq = (index: number) => {
+      setOpenFaqIndex(openFaqIndex === index ? null : index);
+    };
 
   useEffect(() => {
     const fetchPlans = async () => {
@@ -72,7 +112,7 @@ export const Pricing: React.FC = () => {
     return (
       <div className="min-h-screen flex justify-center items-center bg-gray-50">
         <div className="animate-spin text-helia-purple">
-            <Construction size={40} />
+            <Loader2 size={48} />
         </div>
       </div>
     );
@@ -117,7 +157,7 @@ export const Pricing: React.FC = () => {
                                 </span>
                                 {!isInstitution && (
                                     <span className="text-gray-600 ml-1 mb-1 text-sm">
-                                        {formatInterval(plan.interval)}
+                                        / {formatInterval(plan.interval)}
                                     </span>
                                 )}
                             </div>
@@ -134,10 +174,12 @@ export const Pricing: React.FC = () => {
                             ))}
                         </ul>
 
-                        <button className={`w-full py-2.5 px-4 rounded-lg font-semibold text-sm transition-colors ${
+                        <button 
+                            onClick={() => isInstitution ? navigate('/contact') : navigate('/register')}
+                            className={`w-full py-3 px-4 rounded-xl font-semibold text-sm transition-all shadow-sm ${
                              isPopular
-                                ? ' bg-[#6A0D83] text-white hover:bg-[#8B0D90]' 
-                                : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
+                                ? ' bg-[#6A0D83] text-white hover:bg-[#8B0D90] hover:shadow-md' 
+                                : 'bg-gray-50 text-gray-900 hover:bg-gray-100 border border-gray-200'
                         }`}>
                             {isInstitution ? 'Nous contacter' : 'Choisir ce plan'}
                         </button>
@@ -146,46 +188,51 @@ export const Pricing: React.FC = () => {
             </section>
 
             
-            {/* Detailed Plans Section */}
-            <section className="bg-white py-16 px-4">
-                <div className="max-w-4xl mx-auto">
-                    <h2 className="text-4xl md:text-5xl font-serif font-bold text-center text-gray-900 mb-12">
-                        Vous ne savez pas quoi choisir ?
+            {/* FAQ Section*/}
+            <section className="bg-white py-24 px-4 border-t border-gray-100">
+                <div className="max-w-3xl mx-auto">
+                    <h2 className="text-3xl md:text-4xl font-serif font-bold text-center text-gray-900 mb-4">
+                        FAQ
                     </h2>
+                    <p className="text-center text-gray-500 mb-12">
+                        Tout ce que vous devez savoir avant de commencer.
+                    </p>
 
-                    <div className="space-y-10">
-                        {/* Plan Famille */}
-                        <div className="bg-gradient-to-br from-[#CE4993]/10 to-[#CE4993]/5 rounded-2xl p-8 shadow-md hover:shadow-xl transition-shadow border border-[#CE4993]/20">
-                            <h3 className="text-2xl font-bold text-gray-900 mb-4 flex items-center">
-                                <span className="w-2 h-8 bg-[#CE4993] rounded-full mr-3"></span>
-                                Plan Famille
-                            </h3>
-                            <p className="text-gray-700 leading-relaxed">
-                                Le forfait Plan Famille est idéal pour toutes les familles souhaitant accompagner leurs proches au quotidien. Grâce à l'accès complet à l'assistant IA HELIA, vous pouvez scanner l'écran en temps réel, personnaliser vos préférences et bénéficier d'un support illimité. Ce plan vous permet de profiter de toutes les fonctionnalités essentielles pour simplifier la vie numérique de vos proches et rester connecté de manière intuitive. La durée d'essai Freemium de 4 semaines est parfaite pour découvrir l'ensemble des outils avant de vous engager.
-                            </p>
-                        </div>
-
-                        {/* Offre Professionnelle */}
-                        <div className="bg-gradient-to-br from-[#FB9062]/10 to-[#FB9062]/5 rounded-2xl p-8 shadow-md hover:shadow-xl transition-shadow border border-[#FB9062]/20">
-                            <h3 className="text-2xl font-bold text-gray-900 mb-4 flex items-center">
-                                <span className="w-2 h-8 bg-[#FB9062] rounded-full mr-3"></span>
-                                Offre Professionnelle
-                            </h3>
-                            <p className="text-gray-700 leading-relaxed">
-                                L'Offre Professionnelle est spécialement conçue pour les établissements de soins, tels que les EHPAD et les structures médicales. Chaque résident bénéficie d'un accès sécurisé et personnalisé, tandis que le personnel peut gérer facilement les comptes via un tableau de bord intuitif. La formation du personnel est incluse, et l'assistance technique prioritaire garantit une utilisation fluide et sans souci. Le prix indiqué correspond à un résident, et le tarif devient dégressif selon le nombre total de résidents, ce qui rend cette solution particulièrement avantageuse pour les structures de grande taille.
-                            </p>
-                        </div>
-
-                        {/* Offre Institutionnelle */}
-                        <div className="bg-gradient-to-br from-[#EEAF61]/10 to-[#EEAF61]/5 rounded-2xl p-8 shadow-md hover:shadow-xl transition-shadow border border-[#EEAF61]/20">
-                            <h3 className="text-2xl font-bold text-gray-900 mb-4 flex items-center">
-                                <span className="w-2 h-8 bg-[#EEAF61] rounded-full mr-3"></span>
-                                Offre Institutionnelle
-                            </h3>
-                            <p className="text-gray-700 leading-relaxed">
-                                Le forfait Offre Institutionnelle s'adresse aux collectivités locales qui souhaitent intégrer HELIA sur leurs sites web municipaux. Ce plan inclut des widgets personnalisés, une API dédiée et un accompagnement sur-mesure selon la taille et les besoins de la commune. C'est la solution idéale pour améliorer l'accessibilité numérique et proposer une expérience interactive aux citoyens, tout en bénéficiant d'un support complet et d'une licence annuelle adaptée.
-                            </p>
-                        </div>
+                    <div className="space-y-4">
+                        {FAQ_ITEMS.map((item, index) => {
+                            const isOpen = openFaqIndex === index;
+                            return (
+                                <div 
+                                    key={index} 
+                                    className={`rounded-2xl border transition-colors duration-300 overflow-hidden ${
+                                        isOpen ? 'border-helia-purple bg-indigo-50/30' : 'border-gray-200 bg-white hover:border-gray-300'
+                                    }`}
+                                >
+                                    <button
+                                        onClick={() => toggleFaq(index)}
+                                        className="w-full px-6 py-5 flex items-center justify-between text-left focus:outline-none"
+                                        aria-expanded={isOpen}
+                                    >
+                                        <span className={`font-semibold text-lg pr-4 ${isOpen ? 'text-helia-purple' : 'text-gray-900'}`}>
+                                            {item.question}
+                                        </span>
+                                        <span className={`flex-shrink-0 ml-4 p-1 rounded-full transition-colors duration-300 ${isOpen ? 'bg-helia-purple text-white' : 'bg-gray-100 text-gray-500'}`}>
+                                            {isOpen ? <Minus size={20} /> : <Plus size={20} />}
+                                        </span>
+                                    </button>
+                                    
+                                    <div 
+                                        className={`transition-all duration-300 ease-in-out overflow-hidden ${
+                                            isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+                                        }`}
+                                    >
+                                        <div className="px-6 pb-6 pt-0 text-gray-600 leading-relaxed text-base border-t border-transparent">
+                                            {item.answer}
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
             </section>
