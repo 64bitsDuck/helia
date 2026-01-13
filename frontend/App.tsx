@@ -11,6 +11,7 @@ import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import { Dashboard } from './pages/Dashboard';
 import { Pricing } from './pages/Pricing';
+import { About } from './pages/About';
 import { Placeholder } from './pages/Placeholder';
 import { Contact } from './pages/Contact'
 
@@ -35,9 +36,8 @@ const App: React.FC = () => {
               {/* Public Routes */}
               <Route path="/" element={<Home />} />
               <Route path="/pricing" element={<Pricing />} />
-              <Route path="/about" element={<Placeholder title="À propos de Hélia" />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/blog" element={<Placeholder title="Le Blog Hélia" />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/contact" element={<Placeholder title="Contactez-nous" />} />
               <Route path="/legal" element={<Placeholder title="Mentions Légales" />} />
               <Route path="/privacy" element={<Placeholder title="Politique de Confidentialité" />} />
               <Route path="/cookies" element={<Placeholder title="Gestion des Cookies" />} />

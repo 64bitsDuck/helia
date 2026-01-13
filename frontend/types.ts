@@ -58,7 +58,7 @@ export interface AuthResponse {
  * Subscription Plan
  */
 export interface Plan {
-  id: string;
+  id: number;
   name: string;
   priceCents: number; 
   interval: 'month' | 'year';

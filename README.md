@@ -40,6 +40,25 @@ Ce projet est conçu comme un **frontend React** fonctionnel simulant une connex
 2.  **Accès** :
     Ouvrez `http://localhost:5173` dans votre navigateur.
 
+## 🐳 Développement avec Devcontainer
+
+Pour garantir que tous les développeurs travaillent exactement avec les mêmes versions d'outils (Node, MySQL, extensions VS Code), ce projet est configuré pour **VS Code Devcontainers**.
+
+### Pourquoi l'utiliser ?
+- **Zéro installation locale :** Pas besoin d'installer Node ou MySQL sur votre machine hôte.
+- **Environnement iso :** Tout tourne dans Docker, n'interfère pas avec vos autres projets.
+- **Extensions auto :** Les extensions VS Code recommandées s'installent automatiquement.
+
+### Comment l'utiliser ?
+1.  Installez Docker Desktop et l'extension VS Code Dev Containers.
+2.  Ouvrez le dossier du projet dans VS Code.
+3.  Une notification apparaît en bas à droite : *"Reopen in Container"*. Cliquez dessus.
+    - Sinon, faites `F1` -> `Dev Containers: Reopen in Container`.
+4.  VS Code va construire l'image et lancer le projet. Une fois terminé, le terminal intégré sera à l'intérieur du conteneur.
+5.  Lancez simplement `pnpm dev`.
+
+---
+
 ## Stratégie Git
 
 - **Main** : Code de production stable.
