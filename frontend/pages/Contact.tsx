@@ -1,4 +1,5 @@
 import React, { useState }from "react";
+import { API_BASE_URL } from '../constants'
 
 export const Contact: React.FC = () => {
   const [form, setForm] = useState({ 
@@ -27,11 +28,12 @@ export const Contact: React.FC = () => {
       email: form.email,
       telephone: form.telephone,
       subject: form.entreprise || "Demande de contact",
-      message: form.message
+      message: form.message,
+      agreePolicy: form.agreeToPolicy
     };
 
     try {
-      const response = await fetch(process.env.API_URL, {
+      const response = await fetch(API_BASE_URL + '/api/contact', {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(contactData),

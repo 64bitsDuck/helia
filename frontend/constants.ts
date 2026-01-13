@@ -1,6 +1,7 @@
 import { NavItem, Testimonial, Plan } from './types';
 
 export const APP_NAME = "Hélia";
+export const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Accueil', path: '/' },
