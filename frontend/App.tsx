@@ -37,7 +37,7 @@ const App: React.FC = () => {
               <Route path="/" element={<Home />} />
               <Route path="/pricing" element={<Pricing />} />
               <Route path="/about" element={<About />} />
-              <Route path="/contact" element={<Placeholder title="Contactez-nous" />} />
+              <Route path="/contact" element={<Contact />} />
               <Route path="/legal" element={<Placeholder title="Mentions Légales" />} />
               <Route path="/privacy" element={<Placeholder title="Politique de Confidentialité" />} />
               <Route path="/cookies" element={<Placeholder title="Gestion des Cookies" />} />
