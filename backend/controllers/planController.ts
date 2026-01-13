@@ -86,7 +86,7 @@ export const updatePlan = async (req: Request<{id: string}, {}, updatePlanSchema
   }
 };
 
-export const deletePlan = async (req: Request<{id: string}>, res: Response) => {
+export const disablePlan = async (req: Request<{id: string}>, res: Response) => {
   const id = parseInt(req.params.id);
   const user = req.user;
 
@@ -95,12 +95,15 @@ export const deletePlan = async (req: Request<{id: string}>, res: Response) => {
   }
 
   try {
-    const deletedPlan = await prisma.plan.delete({
+    const disablePlan = await prisma.plan.update({
       where: { id: Number(id) },
+      data: {
+        active: false
+      }
     });
 
-    res.status(200).json({ message: "Plan supprimé avec succès", plan: deletedPlan });
+    res.status(200).json({ message: "Plan désactivé avec succès", plan: disablePlan });
   } catch (error) {
-    res.status(500).json({ message: "Erreur lors de la suppression du plan", error });
+    res.status(500).json({ message: "Erreur lors de la désactivation du plan", error });
   }
 };

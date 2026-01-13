@@ -4,7 +4,7 @@
  */
 
 import { Router } from 'express';
-import { createPlan, deletePlan, getAllPlans, getPlanById, updatePlan } from '../controllers/planController';
+import { createPlan, disablePlan, getAllPlans, getPlanById, updatePlan } from '../controllers/planController';
 import { requireAuth } from '../middlewares/authMiddleware';
 import { checkRole } from '../middlewares/roleMiddleware';
 
@@ -28,6 +28,6 @@ router.patch('/:id', requireAuth, checkRole(['ADMIN', 'STAFF']), updatePlan);
 
 // DELETE /api/plans/:id
 // Delete a plan
-router.delete('/:id', requireAuth, checkRole(['ADMIN', 'STAFF']), deletePlan);
+router.delete('/:id', requireAuth, checkRole(['ADMIN', 'STAFF']), disablePlan);
 
 export default router;
