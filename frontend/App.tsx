@@ -16,6 +16,7 @@ import { Placeholder } from './pages/Placeholder';
 import { Payment } from './pages/Payment';
 import { Contact } from './pages/Contact'
 import { PrivacyPolicy } from "./pages/PrivacyPolicy";
+import { MentionsLegales } from "./pages/Legal";
 
 // Scroll to top on route change
 const ScrollToTop = () => {
@@ -40,7 +41,7 @@ const App: React.FC = () => {
               <Route path="/pricing" element={<Pricing />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
-              <Route path="/legal" element={<Placeholder title="Mentions Légales" />} />
+              <Route path="/legal" element={<MentionsLegales />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/cookies" element={<Placeholder title="Gestion des Cookies" />} />
               
