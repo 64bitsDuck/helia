@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Menu, X, User as UserIcon } from 'lucide-react';
+import { Menu, X, User as UserIcon, LogOut } from 'lucide-react';
 import { APP_NAME, NAV_ITEMS } from '../constants';
 import { Button } from './Button';
+import { useAuth } from '../context/AuthContext';
 
 export const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
+  const { isAuthenticated, user, logout } = useAuth();
 
   return (
     <nav className="sticky top-0 z-50 w-full bg-white/90 backdrop-blur-md border-b border-gray-100 shadow-sm transition-all">
@@ -28,9 +30,8 @@ export const Navbar: React.FC = () => {
               <NavLink
                 key={item.path}
                 to={item.path}
-                className={({ isActive }) => 
-                  `text-sm font-medium transition-colors duration-200 ${isActive ? 'text-helia-magenta font-bold' : 'text-gray-600 hover:text-helia-purple'}`
-                }
+                end={item.path === '/'}
+                className={({ isActive }) => `text-sm font-medium transition-colors duration-200 text-gray-600 hover:text-helia-purple ${isActive ? '!text-helia-magenta !font-bold' : ''}`}
               >
                 {item.label}
               </NavLink>
@@ -39,13 +40,24 @@ export const Navbar: React.FC = () => {
 
           {/* CTA & Account */}
           <div className="hidden md:flex items-center space-x-4">
-            <Button variant="secondary" size="sm" onClick={() => navigate('/login')}>
-              <UserIcon className="w-4 h-4 mr-2" />
-              Connexion
-            </Button>
-            <Button variant="primary" size="sm" onClick={() => navigate('/register')}>
-              S'inscrire
-            </Button>
+            {isAuthenticated ? (
+              <>
+                 <span className="text-sm font-medium text-gray-700">Hello, {user?.firstName}</span>
+                 <Button variant="primary" size="sm" onClick={() => navigate('/dashboard')}>
+                    Mon Espace
+                 </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="secondary" size="sm" onClick={() => navigate('/login')}>
+                  <UserIcon className="w-4 h-4 mr-2" />
+                  Connexion
+                </Button>
+                <Button variant="primary" size="sm" onClick={() => navigate('/register')}>
+                  S'inscrire
+                </Button>
+              </>
+            )}
           </div>
 
           {/* Mobile menu button */}
@@ -69,21 +81,34 @@ export const Navbar: React.FC = () => {
               <NavLink
                 key={item.path}
                 to={item.path}
+                end={item.path === '/'}
                 onClick={() => setIsOpen(false)}
-                className={({ isActive }) =>
-                  `block px-3 py-2 rounded-md text-base font-medium ${isActive ? 'bg-helia-orange/10 text-helia-purple' : 'text-gray-600 hover:bg-gray-50'}`
-                }
+                className={({ isActive }) => `block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:bg-gray-50 ${isActive ? 'bg-helia-orange/10 text-helia-purple' : ''}`}
               >
                 {item.label}
               </NavLink>
             ))}
             <div className="pt-4 space-y-2">
-              <Button className="w-full justify-center" variant="secondary" onClick={() => { navigate('/login'); setIsOpen(false); }}>
-                Connexion
-              </Button>
-              <Button className="w-full justify-center" variant="primary" onClick={() => { navigate('/register'); setIsOpen(false); }}>
-                Commencer
-              </Button>
+              {isAuthenticated ? (
+                 <>
+                  <Button className="w-full justify-center mb-2" variant="primary" onClick={() => { navigate('/dashboard'); setIsOpen(false); }}>
+                    Mon Espace
+                  </Button>
+                  <Button className="w-full justify-center" variant="secondary" onClick={() => { logout(); setIsOpen(false); }}>
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Déconnexion
+                  </Button>
+                 </>
+              ) : (
+                <>
+                  <Button className="w-full justify-center" variant="secondary" onClick={() => { navigate('/login'); setIsOpen(false); }}>
+                    Connexion
+                  </Button>
+                  <Button className="w-full justify-center" variant="primary" onClick={() => { navigate('/register'); setIsOpen(false); }}>
+                    Commencer
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         </div>

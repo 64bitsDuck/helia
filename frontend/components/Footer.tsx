@@ -9,7 +9,14 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
           
           <div className="space-y-4">
-            <h3 className="font-serif text-2xl font-bold text-helia-purple">Hélia</h3>
+            <div className="flex items-center gap-3">
+              <img 
+                src="/logo.png" 
+                alt="Logo Hélia" 
+                className="w-8 h-autpo"
+              />
+              <h3 className="font-serif text-2xl font-bold text-helia-purple">Hélia</h3>
+            </div>
             <p className="text-gray-500 text-sm leading-relaxed">
               Le lien numérique qui réunit les familles, simplifie le quotidien des seniors et rassure les proches.
             </p>
@@ -21,7 +28,6 @@ export const Footer: React.FC = () => {
               <li><Link to="/" className="hover:text-helia-coral">Accueil</Link></li>
               <li><Link to="/pricing" className="hover:text-helia-coral">Nos Offres</Link></li>
               <li><Link to="/about" className="hover:text-helia-coral">À propos</Link></li>
-              <li><Link to="/blog" className="hover:text-helia-coral">Blog</Link></li>
             </ul>
           </div>
 
