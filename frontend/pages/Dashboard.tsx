@@ -1,12 +1,56 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/Button';
-import { User, Calendar, Settings, LogOut } from 'lucide-react';
+import { User, Calendar, Settings, LogOut, Bell, BellRing } from 'lucide-react';
+import { subscriptionService } from '../services/subscription.service';
 import { useNavigate } from 'react-router-dom';
 
 export const Dashboard: React.FC = () => {
-  const { user, logout } = useAuth();
+  const { user, token, logout } = useAuth();
   const navigate = useNavigate();
+  const [subscription, setSubscription] = useState<any | null>(null);
+  const [loadingSub, setLoadingSub] = useState(true);
+
+  useEffect(() => {
+    const fetchSub = async () => {
+        if (token) {
+            const sub = await subscriptionService.getCurrentSubscription(token);
+            setSubscription(sub);
+        }
+        setLoadingSub(false);
+    };
+    fetchSub();
+  }, [token]);
+
+  const requestNotificationPermission = async () => {
+    if ('Notification' in window) {
+        const permission = await Notification.requestPermission();
+        if (permission === 'granted') {
+            new Notification('Notifications activées', {
+                body: 'Vous recevrez désormais des alertes pour votre abonnement.',
+                icon: '/vite.svg'
+            });
+        }
+    }
+  };
+
+  const simulateSubscriptionEnd = () => {
+    if (Notification.permission === 'granted') {
+        // Simulate a backend push event via local SW
+        if ('serviceWorker' in navigator) {
+             navigator.serviceWorker.ready.then(registration => {
+                registration.showNotification('Attention : Fin d\'abonnement', {
+                    body: 'Votre période d\'essai se termine dans 24h. Pensez à renouveler.',
+                    icon: '/vite.svg',
+                    tag: 'subscription-end',
+                    requireInteraction: true
+                });
+            });
+        }
+    } else {
+        alert("Veuillez d'abord autoriser les notifications (cliquez sur la cloche).");
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 py-12">
@@ -20,10 +64,15 @@ export const Dashboard: React.FC = () => {
             </h1>
             <p className="text-gray-600">Bienvenue sur votre espace personnel Hélia.</p>
           </div>
-          <Button variant="outline" className="mt-4 md:mt-0 !text-helia-purple !border-helia-purple hover:!bg-helia-purple hover:!text-white" onClick={logout}>
-            <LogOut className="w-4 h-4 mr-2" />
-            Déconnexion
-          </Button>
+          <div className="flex gap-4 mt-4 md:mt-0">
+             <Button variant="secondary" onClick={requestNotificationPermission} title="Activer les notifications">
+                {Notification.permission === 'granted' ? <BellRing size={18} className="text-helia-purple"/> : <Bell size={18} />}
+             </Button>
+            <Button variant="outline" className="!text-helia-purple !border-helia-purple hover:!bg-helia-purple hover:!text-white" onClick={logout}>
+                <LogOut className="w-4 h-4 mr-2" />
+                Déconnexion
+            </Button>
+          </div>
         </div>
 
         {/* Dashboard Grid */}
@@ -55,7 +104,7 @@ export const Dashboard: React.FC = () => {
             </div>
           </div>
 
-          {/* Subscription Card (Mocked for now) */}
+          {/* Subscription Card */}
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
              <div className="flex items-center mb-4">
               <div className="p-3 bg-helia-purple/10 rounded-full text-helia-purple mr-4">
@@ -63,9 +112,36 @@ export const Dashboard: React.FC = () => {
               </div>
               <h2 className="text-xl font-bold text-gray-900">Mon Abonnement</h2>
             </div>
-            <div className="text-center py-6">
-              <p className="text-gray-500 mb-4">Vous n'avez pas encore d'abonnement actif.</p>
-              <Button onClick={() => navigate('/pricing')} size="sm" variant="primary">Découvrir les offres</Button>
+            <div className="py-2">
+              {loadingSub ? (
+                 <p className="text-gray-400">Chargement...</p>
+              ) : subscription ? (
+                 <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                        <span className="text-lg font-bold text-helia-purple">{subscription.plan?.name}</span>
+                        <span className="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold uppercase">
+                            {subscription.status}
+                        </span>
+                    </div>
+                    <div className="text-sm text-gray-600 space-y-1">
+                        <p>Début : {new Date(subscription.currentPeriodStart).toLocaleDateString()}</p>
+                        <p>Fin : {new Date(subscription.currentPeriodEnd).toLocaleDateString()}</p>
+                        <p className="text-xs text-gray-400 mt-2">Renouvellement automatique actif</p>
+                    </div>
+                     {/* Demo Button for PWA */}
+                     <button 
+                        onClick={simulateSubscriptionEnd}
+                        className="w-full text-xs text-center text-helia-orange underline mt-4 hover:text-helia-coral"
+                     >
+                        (Demo) Simuler alerte fin
+                     </button>
+                 </div>
+              ) : (
+                <div className="text-center py-4">
+                    <p className="text-gray-500 mb-4">Vous n'avez pas encore d'abonnement actif.</p>
+                    <Button size="sm" variant="primary" onClick={() => navigate('/pricing')}>Découvrir les offres</Button>
+                </div>
+              )}
             </div>
           </div>
 

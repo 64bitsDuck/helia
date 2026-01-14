@@ -175,7 +175,7 @@ const FAQ_ITEMS = [
                         </ul>
 
                         <button 
-                            onClick={() => isInstitution ? navigate('/contact') : navigate('/register')}
+                            onClick={() => isInstitution ? navigate('/contact') : navigate(`/payment/${plan.id}`)}
                             className={`w-full py-3 px-4 rounded-xl font-semibold text-sm transition-all shadow-sm ${
                              isPopular
                                 ? ' bg-[#6A0D83] text-white hover:bg-[#8B0D90] hover:shadow-md' 

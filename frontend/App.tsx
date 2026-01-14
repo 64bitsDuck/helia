@@ -13,7 +13,8 @@ import { Dashboard } from './pages/Dashboard';
 import { Pricing } from './pages/Pricing';
 import { About } from './pages/About';
 import { Placeholder } from './pages/Placeholder';
-import { Contact } from './pages/Contact'
+import { Payment } from './pages/Payment';
+import { Contact } from './pages/Contact';
 
 // Scroll to top on route change
 const ScrollToTop = () => {
@@ -50,6 +51,12 @@ const App: React.FC = () => {
               <Route path="/dashboard" element={
                 <ProtectedRoute>
                   <Dashboard />
+                </ProtectedRoute>
+              } />
+              
+              <Route path="/payment/:planId" element={
+                <ProtectedRoute>
+                  <Payment />
                 </ProtectedRoute>
               } />
             </Routes>

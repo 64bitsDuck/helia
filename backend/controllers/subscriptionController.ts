@@ -3,7 +3,7 @@ import { prisma } from "../lib/prisma";
 import { calculateEndDate } from "../lib/date";
 import { processFakePayment } from "../services/payement.service";
 
-export const createSubscription = async (req: Request, res: Response) => {
+export const createSubscription = async (req: any, res: any) => {
   const userId = req.user?.id;
   const { planId } = req.body;
 
@@ -68,6 +68,7 @@ export const createSubscription = async (req: Request, res: Response) => {
     });
 
     return res.status(201).json({ success: true });
+
   } catch (error) {
     // Si ÉCHEC du paiement
     await prisma.payment.update({
@@ -79,7 +80,7 @@ export const createSubscription = async (req: Request, res: Response) => {
   }
 };
 
-export const cancelSubscription = async (req: Request, res: Response) => {
+export const cancelSubscription = async (req: any, res: any) => {
   try {
     const userId = req.user?.id;
     if (!userId) return res.status(401).json({ error: "Non authentifié" });
@@ -112,8 +113,36 @@ export const cancelSubscription = async (req: Request, res: Response) => {
       message: "Abonnement annulé avec succès",
       subscription: JSON.parse(responseData),
     });
+
   } catch (error) {
     console.error(error);
     return res.status(500).json({ error: "Erreur lors de l'annulation" });
   }
+};
+
+// Kept to ensure Frontend Dashboard works
+export const getMySubscription = async (req: any, res: any) => {
+    const userId = req.user?.id;
+    if (!userId) return res.status(401).json({ error: "Non authentifié" });
+
+    try {
+        const sub = await prisma.subscription.findUnique({
+            where: { userId: BigInt(userId) },
+            include: { plan: true }
+        });
+
+        if (!sub) {
+            return res.status(404).json({ message: "Aucun abonnement actif" });
+        }
+
+        // Serialize BigInt
+        const serialized = JSON.parse(JSON.stringify(sub, (key, value) =>
+            typeof value === 'bigint' ? value.toString() : value
+        ));
+
+        return res.json(serialized);
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: "Erreur serveur" });
+    }
 };
