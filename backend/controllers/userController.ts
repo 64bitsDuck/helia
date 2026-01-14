@@ -53,6 +53,9 @@ export const getAllUsers = async (req: any, res: any) => {
       where: {
         deletedAt: null,
       },
+      omit: {
+        password: true,
+      }
     });
 
     res.json(users);
