@@ -167,8 +167,87 @@ router.get('/', requireAuth, checkRole('ADMIN'), getAllUsers);
  */
 router.get('/:id', requireAuth, checkRole(['ADMIN', 'USER']), getUserById);
 
-// PATCH /api/users/:id
-// Update user profile
+/**
+ * @swagger
+ * /api/users/{id}:
+ *   patch:
+ *     tags:
+ *       - Users
+ *     summary: Update user profile
+ *     description: Updates user information. Users can update their own profile, admins can update any profile.
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: User ID
+ *         example: "42"
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               firstName:
+ *                 type: string
+ *                 minLength: 2
+ *                 example: Jean
+ *               lastName:
+ *                 type: string
+ *                 minLength: 2
+ *                 example: Dupont
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: newemail@example.com
+ *               password:
+ *                 type: string
+ *                 format: password
+ *                 minLength: 8
+ *                 example: NewStrongPass123
+ *     responses:
+ *       200:
+ *         description: User successfully updated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "User updated successfully"
+ *                 user:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: string
+ *                       example: "42"
+ *                     email:
+ *                       type: string
+ *                       example: newemail@example.com
+ *                     firstName:
+ *                       type: string
+ *                       example: Jean
+ *                     lastName:
+ *                       type: string
+ *                       example: Dupont
+ *       400:
+ *         description: Validation error
+ *       401:
+ *         description: Unauthorized (not authenticated)
+ *       403:
+ *         description: Forbidden (insufficient permissions)
+ *       404:
+ *         description: User not found
+ *       409:
+ *         description: Email already exists
+ *       500:
+ *         description: Server error
+ */
 router.patch('/:id', requireAuth, checkRole(['ADMIN', 'USER']), updateUser);
 
 /**
