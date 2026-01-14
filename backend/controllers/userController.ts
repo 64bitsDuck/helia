@@ -57,6 +57,9 @@ export const getAllUsers = async (req: Request, res: Response) => {
       where: {
         deletedAt: null,
       },
+      omit: {
+        password: true,
+      }
     });
 
     res.json(users);
@@ -71,7 +74,7 @@ export const getAllUsers = async (req: Request, res: Response) => {
 };
 
 export const getUserById = (req: Request, res: Response) => {
-  const id = parseInt(req.params.id);
+  const id = req.params.id;
   const user = req.user;
 
   if (!user) {
