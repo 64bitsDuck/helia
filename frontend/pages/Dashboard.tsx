@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/Button';
-import { User, Calendar, Settings, LogOut, Bell, BellRing } from 'lucide-react';
+import { User, Calendar, Settings, LogOut, Bell, BellRing, BellOff } from 'lucide-react';
 import { subscriptionService } from '../services/subscription.service';
 import { useNavigate } from 'react-router-dom';
 
@@ -10,6 +10,9 @@ export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const [subscription, setSubscription] = useState<any | null>(null);
   const [loadingSub, setLoadingSub] = useState(true);
+  
+  // Notification State
+  const [notifEnabled, setNotifEnabled] = useState(false);
 
   useEffect(() => {
     const fetchSub = async () => {
@@ -19,23 +22,55 @@ export const Dashboard: React.FC = () => {
         }
         setLoadingSub(false);
     };
+
+    // Initialize Notification State based on localStorage AND Browser Permission
+    const checkNotifStatus = () => {
+        const storedPref = localStorage.getItem('helia_notifications_enabled') === 'true';
+        const permissionGranted = 'Notification' in window && Notification.permission === 'granted';
+        setNotifEnabled(storedPref && permissionGranted);
+    };
+
     fetchSub();
+    checkNotifStatus();
   }, [token]);
 
-  const requestNotificationPermission = async () => {
-    if ('Notification' in window) {
-        const permission = await Notification.requestPermission();
-        if (permission === 'granted') {
+  const toggleNotifications = async () => {
+    if (!('Notification' in window)) {
+        alert("Votre navigateur ne supporte pas les notifications.");
+        return;
+    }
+
+    if (notifEnabled) {
+        // Disable
+        setNotifEnabled(false);
+        localStorage.setItem('helia_notifications_enabled', 'false');
+    } else {
+        // Enable
+        if (Notification.permission === 'granted') {
+            setNotifEnabled(true);
+            localStorage.setItem('helia_notifications_enabled', 'true');
             new Notification('Notifications activées', {
                 body: 'Vous recevrez désormais des alertes pour votre abonnement.',
                 icon: '/vite.svg'
             });
+        } else if (Notification.permission !== 'denied') {
+            const permission = await Notification.requestPermission();
+            if (permission === 'granted') {
+                setNotifEnabled(true);
+                localStorage.setItem('helia_notifications_enabled', 'true');
+                new Notification('Notifications activées', {
+                    body: 'Vous recevrez désormais des alertes pour votre abonnement.',
+                    icon: '/vite.svg'
+                });
+            }
+        } else {
+            alert("Les notifications sont bloquées dans votre navigateur. Veuillez les autoriser dans les paramètres du site.");
         }
     }
   };
 
   const simulateSubscriptionEnd = () => {
-    if (Notification.permission === 'granted') {
+    if (notifEnabled && Notification.permission === 'granted') {
         // Simulate a backend push event via local SW
         if ('serviceWorker' in navigator) {
              navigator.serviceWorker.ready.then(registration => {
@@ -46,9 +81,15 @@ export const Dashboard: React.FC = () => {
                     requireInteraction: true
                 });
             });
+        } else {
+            // Fallback if SW not ready
+            new Notification('Attention : Fin d\'abonnement', {
+                body: 'Votre période d\'essai se termine dans 24h. Pensez à renouveler.',
+                icon: '/vite.svg'
+            });
         }
     } else {
-        alert("Veuillez d'abord autoriser les notifications (cliquez sur la cloche).");
+        alert("Veuillez d'abord activer les notifications via le bouton (cloche ou paramètres).");
     }
   };
 
@@ -65,8 +106,8 @@ export const Dashboard: React.FC = () => {
             <p className="text-gray-600">Bienvenue sur votre espace personnel Hélia.</p>
           </div>
           <div className="flex gap-4 mt-4 md:mt-0">
-             <Button variant="secondary" onClick={requestNotificationPermission} title="Activer les notifications">
-                {Notification.permission === 'granted' ? <BellRing size={18} className="text-helia-purple"/> : <Bell size={18} />}
+             <Button variant="secondary" onClick={toggleNotifications} title={notifEnabled ? "Désactiver les notifications" : "Activer les notifications"}>
+                {notifEnabled ? <BellRing size={18} className="text-helia-purple"/> : <BellOff size={18} className="text-gray-400" />}
              </Button>
             <Button variant="outline" className="!text-helia-purple !border-helia-purple hover:!bg-helia-purple hover:!text-white" onClick={logout}>
                 <LogOut className="w-4 h-4 mr-2" />
@@ -160,8 +201,14 @@ export const Dashboard: React.FC = () => {
                 </button>
               </li>
               <li>
-                <button className="w-full text-left px-4 py-2 rounded-lg hover:bg-gray-50 text-gray-700 transition-colors">
-                  Préférences de notification
+                <button 
+                  onClick={toggleNotifications}
+                  className="w-full text-left px-4 py-2 rounded-lg hover:bg-gray-50 text-gray-700 transition-colors flex justify-between items-center"
+                >
+                  <span>Notifications</span>
+                  <span className={`text-xs px-2 py-1 rounded-full ${notifEnabled ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-500'}`}>
+                    {notifEnabled ? 'Activées' : 'Désactivées'}
+                  </span>
                 </button>
               </li>
               <li>
