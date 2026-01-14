@@ -11,31 +11,50 @@ export const createSubscription = async (req: any, res: any) => {
     return res.status(400).json({ error: "Données manquantes" });
   }
 
+  // Check if user already has an active subscription
+  const existingSub = await prisma.subscription.findUnique({
+    where: { userId: BigInt(userId) },
+  });
+
+  if (existingSub && (existingSub.status === 'active' || existingSub.status === 'trialing')) {
+     return res.status(400).json({ error: "Vous avez déjà un abonnement actif." });
+  }
+
   // Récupérer le plan
   const plan = await prisma.plan.findUnique({ where: { id: Number(planId) } });
   if (!plan) return res.status(404).json({ error: "Plan introuvable" });
 
-  // For free plans, we can mark payment as SUCCEEDED immediately or skip logic
-  // But to keep consistency with the stored procedure, we create a record.
   const isFree = plan.price === 0;
+  // Specific logic for Family Plan (ID 2) which has a 30-day trial
+  const isFamilyPlan = plan.id === 2;
+  
+  // Logic: 
+  // 1. If it's a completely free plan -> Amount is 0
+  // 2. If it's a paid plan but with a Trial (Family) -> Initial payment amount is 0 (Auth only)
+  const isTrialOrFree = isFree || isFamilyPlan;
+  
+  // We record 0 in the Payment table to ensure the DB reflects a free entry for this transaction.
+  // The plan itself retains its price for future renewals.
+  const paymentAmount = isTrialOrFree ? 0 : plan.price;
 
   const payment = await prisma.payment.create({
     data: {
       userId: BigInt(userId),
-      amount: plan.price,
+      amount: paymentAmount, 
       currency: plan.currency,
-      status: isFree ? "SUCCEEDED" : "PENDING",
+      status: isTrialOrFree ? "SUCCEEDED" : "PENDING",
       provider: "FAKE",
     },
   });
 
   try {
-    if (!isFree) {
+    // Only process "real" money if it's not a trial/free
+    if (!isTrialOrFree) {
         await processFakePayment(plan.price, plan.currency);
     }
 
     await prisma.$transaction(async (tx) => {
-      if (!isFree) {
+      if (!isTrialOrFree) {
           await tx.payment.update({
             where: { id: payment.id },
             data: {
@@ -47,13 +66,13 @@ export const createSubscription = async (req: any, res: any) => {
 
       // Calculs
       const now = new Date();
-      // If plan has trial logic built into interval (e.g. Free plan is 4 weeks)
+      // If plan has trial logic built into interval
       const periodEnd = calculateEndDate(
         now,
         plan.intervalUnit,
         plan.intervalCount
       );
-      const status = "active";
+      const status = isFamilyPlan ? "trialing" : "active";
 
       // Appel SQL (Le Trigger s'occupe de l'historique)
       await tx.$executeRaw`CALL proc_subscribe_user(
@@ -98,7 +117,7 @@ export const cancelSubscription = async (req: any, res: any) => {
       where: { userId: BigInt(userId) },
     });
 
-    if (!sub || sub.status !== "active") {
+    if (!sub || (sub.status !== "active" && sub.status !== "trialing")) {
       return res.status(400).json({ error: "Aucun abonnement actif" });
     }
 

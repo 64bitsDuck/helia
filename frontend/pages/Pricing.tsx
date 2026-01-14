@@ -4,12 +4,11 @@ import { MOCK_PLANS } from '../constants';
 import { planService } from "../services/plan.service";
 import { subscriptionService } from "../services/subscription.service";
 import { useAuth } from "../context/AuthContext";
-import { Plan } from "../types";
-import { Loader2, Plus, Minus } from 'lucide-react';
+import { Plan, Subscription } from "../types";
+import { Loader2, Plus, Minus, AlertCircle } from 'lucide-react';
 
-// Helper to enrich API plans with features (since DB might not store them yet)
+// Helper to enrich API plans with features
 const enrichPlanWithFeatures = (plan: Plan): Plan => {
-  // Try to find a matching mock plan by name to get features
   const mockMatch = MOCK_PLANS.find(m => 
     m.name.toLowerCase().includes(plan.name.toLowerCase()) || 
     plan.name.toLowerCase().includes(m.name.toLowerCase())
@@ -81,6 +80,8 @@ export const Pricing: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const [activatingFree, setActivatingFree] = useState(false);
+  const [currentSubscription, setCurrentSubscription] = useState<Subscription & { plan?: any } | null>(null);
+  
   const navigate = useNavigate();
   const { isAuthenticated, token } = useAuth();
 
@@ -89,9 +90,12 @@ export const Pricing: React.FC = () => {
   };
 
   useEffect(() => {
-    const fetchPlans = async () => {
+    const fetchData = async () => {
       try {
-        const apiPlans = await planService.getAllPlans();
+        const [apiPlans, subData] = await Promise.all([
+            planService.getAllPlans(),
+            token ? subscriptionService.getCurrentSubscription(token) : Promise.resolve(null)
+        ]);
         
         if (apiPlans.length > 0) {
           const enrichedPlans = apiPlans.map(enrichPlanWithFeatures);
@@ -100,16 +104,39 @@ export const Pricing: React.FC = () => {
           // Fallback to MOCK_PLANS if API returns empty
           setPlans(MOCK_PLANS);
         }
+
+        if (subData) {
+            setCurrentSubscription(subData);
+        }
       } catch (error) {
-        console.error("Failed to load plans", error);
-        setPlans(MOCK_PLANS); // Fallback
+        console.error("Failed to load data", error);
+        setPlans(MOCK_PLANS);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchPlans();
-  }, []);
+    fetchData();
+  }, [token]);
+
+  // Determine if the current subscription is "Free"
+  // We check price (0) or check if the mock ID is 1 (Standard Free Plan)
+  const isCurrentPlanFree = currentSubscription?.plan?.priceCents === 0 || 
+                            currentSubscription?.plan?.price === 0 || 
+                            currentSubscription?.planId === 1;
+
+  // We only block the user if they have an active subscription that is NOT free.
+  const hasBlockingSubscription = currentSubscription && 
+                                (currentSubscription.status === 'active' || currentSubscription.status === 'trialing') && 
+                                !isCurrentPlanFree;
+
+  const checkSubscriptionStatus = () => {
+      if (hasBlockingSubscription) {
+          alert("Vous avez déjà un abonnement actif. Veuillez le résilier depuis votre tableau de bord avant de changer d'offre.");
+          return false;
+      }
+      return true;
+  };
 
   const handleFreeSubscription = async (planId: number) => {
     if (!isAuthenticated || !token) {
@@ -117,16 +144,28 @@ export const Pricing: React.FC = () => {
         return;
     }
 
+    if (!checkSubscriptionStatus()) return;
+
     setActivatingFree(true);
     try {
         await subscriptionService.subscribe(planId, token);
         alert("Abonnement activé avec succès !");
         navigate('/dashboard');
-    } catch (error) {
-        alert("Erreur lors de l'activation du plan gratuit.");
+    } catch (error: any) {
+        // Handle specific backend error message
+        if (error.message.includes('actif')) {
+            alert("Vous avez déjà un abonnement actif.");
+        } else {
+            alert("Erreur lors de l'activation du plan gratuit.");
+        }
     } finally {
         setActivatingFree(false);
     }
+  };
+
+  const handlePaidPlanClick = (planId: number) => {
+    if (!checkSubscriptionStatus()) return;
+    navigate(`/payment/${planId}`);
   };
 
   if (loading) {
@@ -148,16 +187,28 @@ export const Pricing: React.FC = () => {
                 </h1>
             </section>
 
+             {/* Active Subscription Warning (Only if blocking) */}
+             {hasBlockingSubscription && (
+                <div className="max-w-7xl mx-auto px-4 mb-8">
+                    <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-center justify-center text-blue-700">
+                        <AlertCircle className="w-5 h-5 mr-2" />
+                        <span>Vous avez déjà une offre active. Rendez-vous sur votre <button onClick={() => navigate('/dashboard')} className="underline font-bold hover:text-blue-900">Tableau de bord</button> pour la gérer.</span>
+                    </div>
+                </div>
+            )}
+
             {/* Price cards */}
             <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 px-4 pb-20 max-w-7xl mx-auto">
-                {plans.map((plan, index) => {
+                {plans.map((plan) => {
                     const isInstitution = plan.name.toLowerCase().includes('institutionnelle');
                     const isProfessional = plan.name.toLowerCase().includes('professionnelle');
                     const isFamily = plan.name.toLowerCase().includes('familiale');
                     const isFree = plan.priceCents === 0;
 
-                    // Specific handling for Family Plan = Trial
                     const isTrial = isFamily; 
+                    
+                    // Check if the user already has THIS specific plan
+                    const isAlreadyOnThisPlan = currentSubscription?.planId === plan.id;
 
                     return (
                     <div
@@ -216,18 +267,19 @@ export const Pricing: React.FC = () => {
                         ) : isFree ? (
                             <button 
                                 onClick={() => handleFreeSubscription(plan.id)}
-                                disabled={activatingFree}
-                                className="w-full py-3 px-4 rounded-xl font-semibold text-sm transition-all shadow-sm bg-gray-50 text-gray-900 hover:bg-gray-100 border border-gray-200"
+                                disabled={activatingFree || hasBlockingSubscription || isAlreadyOnThisPlan}
+                                className={`w-full py-3 px-4 rounded-xl font-semibold text-sm transition-all shadow-sm border border-gray-200 ${hasBlockingSubscription || isAlreadyOnThisPlan ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-gray-50 text-gray-900 hover:bg-gray-100'}`}
                             >
                                 {activatingFree ? <Loader2 className="animate-spin inline mr-2 h-4 w-4" /> : ''}
-                                Commencer gratuitement
+                                {isAlreadyOnThisPlan ? 'Plan actuel' : 'Commencer gratuitement'}
                             </button>
                         ) : (
                             <button 
-                                onClick={() => navigate(`/payment/${plan.id}`)}
-                                className="w-full py-3 px-4 rounded-xl font-semibold text-sm transition-all shadow-sm bg-[#6A0D83] text-white hover:bg-[#8B0D90] hover:shadow-md"
+                                onClick={() => handlePaidPlanClick(plan.id)}
+                                disabled={hasBlockingSubscription || isAlreadyOnThisPlan}
+                                className={`w-full py-3 px-4 rounded-xl font-semibold text-sm transition-all shadow-sm ${hasBlockingSubscription || isAlreadyOnThisPlan ? 'bg-gray-300 text-white cursor-not-allowed' : 'bg-[#6A0D83] text-white hover:bg-[#8B0D90] hover:shadow-md'}`}
                             >
-                                {isFamily ? 'Essai gratuit 30j' : 'Choisir ce plan'}
+                                {isAlreadyOnThisPlan ? 'Plan actuel' : (isFamily ? 'Essai gratuit 30j' : 'Choisir ce plan')}
                             </button>
                         )}
                     </div>

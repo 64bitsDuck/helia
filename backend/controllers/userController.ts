@@ -3,13 +3,9 @@ import bcrypt from "bcrypt";
 import { prisma } from "../lib/prisma";
 import { RegisterUserInput } from "../schemas/user.schema";
 
-// Les chevrons <...> correspondent à :
-// - Params ({}) : Les paramètres d'URL (ex: :id).
-// - ResBody ({}) : Le type de la réponse.
-// - ReqBody (RegisterUserInput) : C'est le type du payload JSON entrant.
 export const registerUser = async (
-  req: Request<{}, {}, RegisterUserInput>,
-  res: Response
+  req: any,
+  res: any
 ) => {
   try {
     const { email, firstName, lastName, password } = req.body;
@@ -51,7 +47,7 @@ export const registerUser = async (
   }
 };
 
-export const getAllUsers = async (req: Request, res: Response) => {
+export const getAllUsers = async (req: any, res: any) => {
   try {
     const users = await prisma.user.findMany({
       where: {
@@ -70,19 +66,22 @@ export const getAllUsers = async (req: Request, res: Response) => {
   }
 };
 
-export const getUserById = (req: Request, res: Response) => {
+export const getUserById = (req: any, res: any) => {
   const id = parseInt(req.params.id);
-  const user = req.user;
+  const user = (req as any).user; // Cast to any to access user from middleware
 
   if (!user) {
     return res.status(404).json({ message: "Non authentifié" });
   }
 
-  if (user.roles.some((role) => role.role.name === "ADMIN")) {
+  // Check if user has ADMIN role
+  const isAdmin = user.roles && user.roles.some((role: any) => role.role.name === "ADMIN");
+
+  if (isAdmin) {
     const userData = {
       ...user,
       id: user.id.toString(),
-      roles: user.roles.map((role) => role.role.name),
+      roles: user.roles.map((role: any) => role.role.name),
     };
     return res.json({ user: userData });
   }
@@ -95,7 +94,7 @@ export const getUserById = (req: Request, res: Response) => {
     user: {
       ...user,
       id: user.id.toString(),
-      roles: user.roles.map((role) => role.role.name),
+      roles: user.roles ? user.roles.map((role: any) => role.role.name) : [],
     },
   });
 };
@@ -105,11 +104,21 @@ export const updateUser = async (req: any, res: any) => {
   const user = req.user;
   const { firstName, lastName } = req.body;
 
+  if (isNaN(id)) {
+      return res.status(400).json({ message: "ID utilisateur invalide" });
+  }
+
   if (!user || user.id.toString() !== id.toString()) {
     return res.status(403).json({ message: "Non autorisé" });
   }
 
   try {
+    // Check if user exists before update to prevent 404 from Prisma or handle P2025
+    const existingUser = await prisma.user.findUnique({ where: { id: BigInt(id) } });
+    if (!existingUser) {
+        return res.status(404).json({ message: "Utilisateur introuvable" });
+    }
+
     const updatedUser = await prisma.user.update({
       where: { id: BigInt(id) },
       data: {
@@ -125,7 +134,7 @@ export const updateUser = async (req: any, res: any) => {
 
     res.json({ message: "Profil mis à jour", user: userData });
   } catch (error) {
-    console.error(error);
+    console.error("Update Error:", error);
     res.status(500).json({ error: "Erreur lors de la mise à jour." });
   }
 };

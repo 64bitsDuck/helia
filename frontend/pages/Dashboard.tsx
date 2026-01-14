@@ -116,6 +116,11 @@ export const Dashboard: React.FC = () => {
   };
 
   const simulateSubscriptionEnd = () => {
+    if (!subscription) {
+        alert("Aucun abonnement actif.");
+        return;
+    }
+
     if (notifEnabled && Notification.permission === 'granted') {
         // Simulate a backend push event via local SW
         if ('serviceWorker' in navigator) {
@@ -138,6 +143,9 @@ export const Dashboard: React.FC = () => {
         alert("Veuillez d'abord activer les notifications via le bouton (cloche ou paramètres).");
     }
   };
+
+  // Check if plan is free (mock ID 1 or price 0)
+  const isFreePlan = subscription?.plan?.price === 0 || subscription?.plan?.priceCents === 0;
 
   return (
     <div className="min-h-screen bg-gray-50 py-12">
@@ -259,7 +267,7 @@ export const Dashboard: React.FC = () => {
                         )}
                     </div>
                     
-                    {subscription.status === 'active' && !subscription.cancelAtPeriodEnd && (
+                    {subscription.status === 'active' && !subscription.cancelAtPeriodEnd && !isFreePlan && (
                         <button 
                             onClick={handleCancelSubscription}
                             disabled={cancelling}
@@ -268,6 +276,11 @@ export const Dashboard: React.FC = () => {
                             <Ban size={16} className="mr-2" />
                             {cancelling ? 'Traitement...' : 'Résilier l\'abonnement'}
                         </button>
+                    )}
+                    {isFreePlan && (
+                        <p className="text-xs text-gray-400 italic mt-4 text-center">
+                            L'offre gratuite prend fin automatiquement.
+                        </p>
                     )}
 
                      {/* Demo Button for PWA */}

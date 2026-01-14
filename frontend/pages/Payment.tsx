@@ -36,6 +36,12 @@ export const Payment: React.FC = () => {
   const [paymentSuccess, setPaymentSuccess] = useState(false);
   const [error, setError] = useState('');
 
+  // Form State
+  const [cardHolder, setCardHolder] = useState('');
+  const [cardNumber, setCardNumber] = useState('');
+  const [expiry, setExpiry] = useState('');
+  const [cvc, setCvc] = useState('');
+
   // Request notification permission on mount
   useEffect(() => {
     if ('Notification' in window && Notification.permission === 'default') {
@@ -123,6 +129,11 @@ export const Payment: React.FC = () => {
     );
   }
 
+  // Logic for Family Plan Trial (ID 2 in MOCK_PLANS)
+  const isFamilyPlan = plan.id === 2;
+  const isTrial = isFamilyPlan; 
+  const displayPrice = isTrial ? 0 : plan.priceCents;
+
   return (
     <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
@@ -137,11 +148,22 @@ export const Payment: React.FC = () => {
                 <div className="flex justify-between items-center pb-6 border-b border-gray-100">
                     <div>
                         <h3 className="font-bold text-lg text-gray-900">{plan.name}</h3>
-                        <p className="text-sm text-gray-500">Facturation {plan.interval.includes('mois') || plan.interval === 'month' ? 'mensuelle' : 'annuelle'}</p>
+                        <p className="text-sm text-gray-500">
+                            {isTrial ? "Période d'essai 30 jours" : `Facturation ${plan.interval.includes('mois') || plan.interval === 'month' ? 'mensuelle' : 'annuelle'}`}
+                        </p>
                     </div>
-                    <span className="text-2xl font-bold text-helia-purple">
-                        {(plan.priceCents / 100).toFixed(2)}€
-                    </span>
+                    <div className="text-right">
+                        {isTrial ? (
+                             <div className="flex flex-col items-end">
+                                <span className="text-2xl font-bold text-helia-purple">0.00€</span>
+                                <span className="text-xs text-gray-400 line-through">{(plan.priceCents / 100).toFixed(2)}€</span>
+                             </div>
+                        ) : (
+                            <span className="text-2xl font-bold text-helia-purple">
+                                {(plan.priceCents / 100).toFixed(2)}€
+                            </span>
+                        )}
+                    </div>
                 </div>
                 
                 <div className="py-6 space-y-3">
@@ -157,11 +179,16 @@ export const Payment: React.FC = () => {
                 </div>
 
                 <div className="flex justify-between items-center pt-6 border-t border-gray-100 mt-4">
-                    <span className="text-gray-900 font-bold text-lg">Total à payer</span>
+                    <span className="text-gray-900 font-bold text-lg">Total à payer aujourd'hui</span>
                     <span className="text-3xl font-bold text-gray-900">
-                        {(plan.priceCents / 100).toFixed(2)}€
+                        {(displayPrice / 100).toFixed(2)}€
                     </span>
                 </div>
+                {isTrial && (
+                     <p className="text-xs text-gray-500 mt-2 text-right">
+                        Puis {(plan.priceCents / 100).toFixed(2)}€ / mois après 30 jours.
+                     </p>
+                )}
             </div>
 
             {/* Payment Form */}
@@ -171,16 +198,15 @@ export const Payment: React.FC = () => {
                         <div className="w-20 h-20 bg-green-100 text-green-500 rounded-full flex items-center justify-center mb-6">
                             <CheckCircle size={40} />
                         </div>
-                        <h3 className="text-2xl font-serif font-bold text-gray-900 mb-2">Paiement validé !</h3>
+                        <h3 className="text-2xl font-serif font-bold text-gray-900 mb-2">
+                            {isTrial ? "Essai activé !" : "Paiement validé !"}
+                        </h3>
                         <p className="text-gray-600 mb-8">Votre abonnement est actif. Une notification de confirmation a été envoyée.</p>
                         <p className="text-sm text-gray-400">Redirection automatique...</p>
                     </div>
                 ) : (
                     <>
-                        <h2 className="text-2xl font-serif font-bold text-gray-900 mb-6">Paiement sécurisé</h2>
-                        <div className="mb-6 p-4 bg-blue-50 text-blue-700 rounded-xl text-sm">
-                            <p><strong>Mode Démonstration :</strong> Aucune carte réelle n'est requise. Cliquez sur "Payer" pour simuler la transaction.</p>
-                        </div>
+                        <h2 className="text-2xl font-serif font-bold text-gray-900 mb-6">Information de paiement</h2>
                         
                         {error && (
                             <div className="p-4 mb-6 bg-red-50 text-red-600 rounded-xl border border-red-100 flex items-start">
@@ -196,7 +222,8 @@ export const Payment: React.FC = () => {
                                     type="text" 
                                     className="block w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-helia-purple focus:border-helia-purple transition-shadow"
                                     placeholder="Jean Dupont"
-                                    defaultValue="Jean Dupont (Demo)"
+                                    value={cardHolder}
+                                    onChange={(e) => setCardHolder(e.target.value)}
                                     required
                                 />
                             </div>
@@ -209,10 +236,12 @@ export const Payment: React.FC = () => {
                                     </div>
                                     <input 
                                         type="text" 
-                                        placeholder="4242 4242 4242 4242"
+                                        placeholder="0000 0000 0000 0000"
                                         className="block w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-helia-purple focus:border-helia-purple font-mono"
-                                        readOnly 
-                                        value="4242 4242 4242 4242" 
+                                        value={cardNumber}
+                                        onChange={(e) => setCardNumber(e.target.value)}
+                                        required
+                                        maxLength={19}
                                     />
                                 </div>
                             </div>
@@ -223,8 +252,11 @@ export const Payment: React.FC = () => {
                                     <input 
                                         type="text" 
                                         className="block w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-helia-purple focus:border-helia-purple font-mono"
-                                        readOnly
-                                        value="12/25"
+                                        placeholder="MM/AA"
+                                        value={expiry}
+                                        onChange={(e) => setExpiry(e.target.value)}
+                                        required
+                                        maxLength={5}
                                     />
                                 </div>
                                 <div>
@@ -232,15 +264,18 @@ export const Payment: React.FC = () => {
                                     <input 
                                         type="text" 
                                         className="block w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-helia-purple focus:border-helia-purple font-mono"
-                                        readOnly
-                                        value="123"
+                                        placeholder="123"
+                                        value={cvc}
+                                        onChange={(e) => setCvc(e.target.value)}
+                                        required
+                                        maxLength={3}
                                     />
                                 </div>
                             </div>
 
                             <div className="flex items-center text-xs text-gray-500 py-2">
                                 <Lock size={14} className="mr-1.5" />
-                                Transactions simulées pour démonstration académique.
+                                Paiement sécurisé SSL.
                             </div>
 
                             <Button 
@@ -253,7 +288,7 @@ export const Payment: React.FC = () => {
                                         <Loader2 className="animate-spin mr-2" size={20} /> Traitement...
                                     </>
                                 ) : (
-                                    `Payer ${(plan.priceCents / 100).toFixed(2)}€`
+                                    isTrial ? "Commencer l'essai gratuit" : `Payer ${(plan.priceCents / 100).toFixed(2)}€`
                                 )}
                             </Button>
                         </form>

@@ -19,7 +19,7 @@ helia/
 │   ├── middlewares/      # Auth, Validation, Rôles
 │   ├── routes/           # Définition des routes API
 │   ├── schemas/          # Validation Zod
-|   ├── types/            # 
+|   ├── types/            # Types TypeScript globaux (Express, Auth, API, rôles, etc.)
 │   └── services/         # Services métier (Paiement fake, etc.)
 ├── database/             # Documentation R3.07
 ├── prisma/               # Schéma et migrations DB
