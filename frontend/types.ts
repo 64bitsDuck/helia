@@ -69,9 +69,9 @@ export interface Plan {
  * Subscription Status
  */
 export interface Subscription {
-  id: string;
+  id: number;
   userId: string;
-  planId: string;
+  planId: number;
   status: 'active' | 'cancelled' | 'past_due' | 'trialing';
   startDate: string;
   endDate: string;

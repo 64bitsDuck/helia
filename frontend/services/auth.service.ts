@@ -54,6 +54,23 @@ export const authService = {
     }
     
     const data = await response.json();
+    // The new backend controller wraps the user object in a "user" property:
+    // return res.json({ user: userData });
     return data.user;
+  },
+
+  async updateProfile(id: string, token: string, data: { firstName: string; lastName: string }): Promise<User> {
+    const response = await fetch(`${API_URL}/users/${id}`, {
+      method: 'PATCH',
+      headers: getHeaders(token),
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      throw new Error('Erreur lors de la mise à jour du profil');
+    }
+
+    const resData = await response.json();
+    return resData.user;
   }
 };

@@ -35,5 +35,29 @@ export const planService = {
       console.error("Error fetching plans:", error);
       return [];
     }
+  },
+
+  async getPlanById(id: string): Promise<Plan | null> {
+    try {
+      const response = await fetch(`${API_URL}/plans/${id}`);
+      if (!response.ok) {
+        return null;
+      }
+      const data = await response.json();
+      const p = data.plan;
+
+      if (!p) return null;
+
+      return {
+        id: p.id, // Number
+        name: p.name,
+        priceCents: p.priceCents !== undefined ? p.priceCents : p.price,
+        interval: p.intervalUnit || p.interval,
+        features: []
+      };
+    } catch (error) {
+      console.error("Error fetching plan:", error);
+      return null;
+    }
   }
 };

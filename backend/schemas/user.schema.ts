@@ -22,5 +22,16 @@ export const signinUserSchema = z.object({
   })
 });
 
+export const updateUserSchema = z.object({
+  params: z.object({
+    id: z.string().regex(/^\d+$/, "L'ID doit être valide")
+  }),
+  body: z.object({
+    firstName: z.string().min(2, "Le prénom doit contenir au moins 2 caractères"),
+    lastName: z.string().min(2, "Le nom doit contenir au moins 2 caractères")
+  })
+});
+
 export type RegisterUserInput = z.infer<typeof registerUserSchema>['body'];
 export type SigninUserInput = z.infer<typeof signinUserSchema>['body'];
+export type UpdateUserInput = z.infer<typeof updateUserSchema>['body'];

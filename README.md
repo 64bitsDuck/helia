@@ -6,18 +6,24 @@ Projet SAE S3 (BUT Informatique) combinant R3.01, R3.07 et R3.10.
 
 ```
 helia/
-├── frontend/           # PWA React + TypeScript
-│   ├── components/     # Composants UI réutilisables (Atom/Molecule)
-│   ├── pages/          # Pages de l'application
-│   └── service-worker.js # Stratégie de cache
-├── backend/            # API REST (Node/Express - Structure préparée)
-│   ├── models/         # DTOs alignés sur la DB R3.07
-│   └── routes/         # Points d'entrée API
-│   └── controllers/    # Logique métier
-│   └── lib/            # Utilitaires
-├── database/           # Documentation R3.07 (Structure imposée)
-└── prisma/             # Modèles Prisma pour la DB
-└── docs/               # Documentation générale
+├── frontend/             # PWA React + TypeScript
+│   ├── components/       # Composants UI réutilisables (Atom/Molecule)
+│   ├── context/          # Gestion d'état global (Auth, etc.)
+│   ├── pages/            # Pages de l'application
+|   ├── public/           # Assets publics (Images)
+│   ├── services/         # Appels API (Fetch wrappers)
+│   └── service-worker.js # Stratégie de cache PWA
+├── backend/              # API REST (Node/Express)
+│   ├── controllers/      # Logique métier des endpoints
+│   ├── lib/              # Utilitaires (Prisma client, Date helpers)
+│   ├── middlewares/      # Auth, Validation, Rôles
+│   ├── routes/           # Définition des routes API
+│   ├── schemas/          # Validation Zod
+|   ├── types/            # Types TypeScript globaux (Express, Auth, API, rôles, etc.)
+│   └── services/         # Services métier (Paiement fake, etc.)
+├── database/             # Documentation R3.07
+├── prisma/               # Schéma et migrations DB
+└── docs/                 # Documentation générale
 ```
 
 ## Comment lancer le projet
@@ -59,12 +65,32 @@ Pour garantir que tous les développeurs travaillent exactement avec les mêmes 
 
 ---
 
-## Stratégie Git
+## Stratégie Git & Contribution
 
-- **Main** : Code de production stable.
-- **Develop** : Branche d'intégration.
+Nous suivons une méthodologie stricte pour assurer la qualité du code.
+
+### Branches
+- **Main** : Code de production stable. Ne jamais push directement dessus.
+- **Develop** : Branche d'intégration principale.
 - **Feature/xyz** : Développement de fonctionnalités spécifiques (ex: `feature/auth-screen`).
-- **Commit convention** : `type: message` (ex: `feat: ajout du hero header`).
+
+### Comment contribuer ?
+
+1.  **Créer un ticket** : Vérifiez si la tâche existe dans le backlog, sinon créez une Issue.
+2.  **Créer une branche** : 
+    ```bash
+    git checkout -b feature/ma-nouvelle-feature
+    ```
+3.  **Coder** : Respectez les conventions de nommage et le typage TypeScript.
+4.  **Commit** : Utilisez les "Conventional Commits" :
+    - `feat: ajout du hero header`
+    - `fix: correction du bug de login`
+    - `docs: mise à jour du readme`
+    - `style: ajustement css`
+    - `refactor: nettoyage du code`
+5.  **Merge Request** : Poussez votre branche et ouvrez une merge request vers `develop`.
+    - La merge request doit être relue et approuvée par au moins un autre membre de l'équipe.
+    - Le pipeline doit passer.
 
 ## UI/UX & Accessibilité
 
@@ -72,15 +98,11 @@ Pour garantir que tous les développeurs travaillent exactement avec les mêmes 
 - Conformité WCAG pour les contrastes.
 - Micro-interactions pour guider l'utilisateur sans le perdre.
 
-## Base de Données
-
-La structure SQL est définie dans le dossier `/database`. Aucune connexion réelle n'est établie dans ce démonstrateur pour l'instant, mais les modèles Backend (`backend/models/`) reflètent fidèlement le schéma imposé (Soft Delete, Table Users, etc.).
-
-## Gestion de la Base de Données avec Prisma
+## Base de Données & Prisma
 
 Le projet utilise Prisma comme ORM pour faciliter les interactions avec la base de données et garantir le typage des données.
 
-1. **Configuration Initiale**
+### Configuration Initiale
 
 Avant toute commande, assurez-vous que le fichier `.env` est présent à la racine du projet avec la variable de connexion correcte :
 
@@ -88,7 +110,7 @@ Avant toute commande, assurez-vous que le fichier `.env` est présent à la raci
 DATABASE_URL="mysql://user:password@localhost:3306/db_name"
 ```
 
-2. **Commandes Essentielles**
+### Commandes Essentielles
 
 **Appliquer des changements (Développement)**
 
@@ -108,7 +130,7 @@ Si vous récupérez du code (`git pull`) contenant des changements de base de do
 npx prisma generate
 ```
 
-3. **Commandes Utiles (Cas spécifiques)**
+### Commandes Utiles (Cas spécifiques)
 
 **Remise à zéro (Reset)** : Si votre base de données locale est cassée ou incohérente, cette commande supprime tout, recrée la base et rejoue toutes les migrations depuis le début. Attention, toutes les données locales seront perdues.
 
@@ -116,11 +138,9 @@ npx prisma generate
 npx prisma migrate reset
 ```
 
-**Résumé :**
+### Résumé pour un nouvel arrivant :
 
-Voici la marche à suivre pour un nouvel arrivant sur le projet qui vient de cloner le repo :
-
-1. **Installation** : npm install
+1. **Installation** : `npm install`
 2. **Env** : Configurer le fichier `.env` avec les accès DB locaux.
 3. **Construction de la DB** : Lancer la commande suivante pour executer toutes les migrations existantes et créer les tables :
     ```bash

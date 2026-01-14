@@ -75,9 +75,9 @@ export const Contact: React.FC = () => {
         />
       </div>
       <div className="mx-auto max-w-2xl text-center">
-        <h2 className="text-4xl font-semibold tracking-tight text-balance text-gray-900 sm:text-5xl">
-          Nous contacter
-        </h2>
+        <h1 className="text-5xl md:text-6xl font-serif font-bold text-gray-900 mb-8 leading-relaxed"> 
+            Nous contacter
+        </h1>
         <p className="mt-2 text-lg/8 text-gray-600">
           Nous serions ravis d&apos;entendre parler de vous. Remplissez le formulaire ci-dessous et nous vous répondrons dans les plus brefs délais.
         </p>
