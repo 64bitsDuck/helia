@@ -6,7 +6,7 @@
 import { Router } from 'express';
 import { registerUser, getAllUsers, getUserById, softDeleteUser, updateUser } from '../controllers/userController';
 import validate from '../middlewares/validateResource';
-import { registerUserSchema } from '../schemas/user.schema';
+import { registerUserSchema, updateUserSchema } from '../schemas/user.schema';
 import { requireAuth } from '../middlewares/authMiddleware';
 import { checkRole } from '../middlewares/roleMiddleware';
 
@@ -248,7 +248,7 @@ router.get('/:id', requireAuth, checkRole(['ADMIN', 'USER']), getUserById);
  *       500:
  *         description: Server error
  */
-router.patch('/:id', requireAuth, checkRole(['ADMIN', 'USER']), updateUser);
+router.patch('/:id', requireAuth, checkRole(['ADMIN', 'USER']), validate(updateUserSchema), updateUser);
 
 /**
  * @swagger

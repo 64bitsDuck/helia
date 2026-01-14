@@ -226,6 +226,6 @@ router.post('/cancel', requireAuth, checkRole(['USER']), cancelSubscription);
  *       500:
  *         description: Server error
  */
-router.get('/me', requireAuth, checkRole(['USER', 'ADMIN']), getMySubscription);
+router.get('/me', requireAuth, checkRole(['USER']), getMySubscription);
 
 export default router;

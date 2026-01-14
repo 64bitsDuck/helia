@@ -3,7 +3,7 @@ import { prisma } from "../lib/prisma";
 import { calculateEndDate } from "../lib/date";
 import { processFakePayment } from "../services/payement.service";
 
-export const createSubscription = async (req: any, res: any) => {
+export const createSubscription = async (req: Request, res: Response) => {
   const userId = req.user?.id;
   const { planId } = req.body;
 
@@ -108,7 +108,7 @@ export const createSubscription = async (req: any, res: any) => {
   }
 };
 
-export const cancelSubscription = async (req: any, res: any) => {
+export const cancelSubscription = async (req: Request, res: Response) => {
   try {
     const userId = req.user?.id;
     if (!userId) return res.status(401).json({ error: "Non authentifié" });
@@ -149,7 +149,7 @@ export const cancelSubscription = async (req: any, res: any) => {
 };
 
 // Kept to ensure Frontend Dashboard works
-export const getMySubscription = async (req: any, res: any) => {
+export const getMySubscription = async (req: Request, res: Response) => {
     const userId = req.user?.id;
     if (!userId) return res.status(401).json({ error: "Non authentifié" });
 
