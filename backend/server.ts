@@ -7,7 +7,9 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import {prisma} from './lib/prisma';
+import swaggerUi from 'swagger-ui-express';
+import { prisma } from './lib/prisma';
+import { swaggerDocs } from './config';
 
 // routes
 import subscriptionRoutes from './routes/subscriptionRoutes';
@@ -31,11 +33,12 @@ app.use('/api/subscriptions', subscriptionRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/plans', planRoutes);
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocs));
 // Root Endpoint
 app.get('/', (req, res) => {
   res.json({ 
     message: "Hélia API is running",
-    documentation: "/docs",
+    documentation: "/api-docs",
     version: "1.0.0"
   });
 });
@@ -72,6 +75,7 @@ app.use((req, res) => {
 app.listen(PORT, () => {
   console.log(`
     🚀 Hélia API Server running on port ${PORT}
+    📚 API Documentation available at http://localhost:${PORT}/api-docs
   `);
 });
 
