@@ -22,6 +22,18 @@ export const subscriptionService = {
     }
   },
 
+  async cancelSubscription(token: string): Promise<void> {
+    const response = await fetch(`${API_URL}/subscriptions/cancel`, {
+      method: 'POST',
+      headers: getHeaders(token),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || "Impossible d'annuler l'abonnement");
+    }
+  },
+
   async getCurrentSubscription(token: string): Promise<Subscription & { plan?: any } | null> {
     try {
         const response = await fetch(`${API_URL}/subscriptions/me`, {

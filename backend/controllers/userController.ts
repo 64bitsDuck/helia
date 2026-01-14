@@ -100,6 +100,36 @@ export const getUserById = (req: Request, res: Response) => {
   });
 };
 
-export const softDeleteUser = async (req: Request, res: Response) => {
+export const updateUser = async (req: any, res: any) => {
+  const id = parseInt(req.params.id);
+  const user = req.user;
+  const { firstName, lastName } = req.body;
+
+  if (!user || user.id.toString() !== id.toString()) {
+    return res.status(403).json({ message: "Non autorisé" });
+  }
+
+  try {
+    const updatedUser = await prisma.user.update({
+      where: { id: BigInt(id) },
+      data: {
+        firstName,
+        lastName
+      }
+    });
+
+    const userData = {
+      ...updatedUser,
+      id: updatedUser.id.toString(),
+    };
+
+    res.json({ message: "Profil mis à jour", user: userData });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Erreur lors de la mise à jour." });
+  }
+};
+
+export const softDeleteUser = async (req: any, res: any) => {
   return res.status(501).json({ message: "Not implemented yet." });
 };

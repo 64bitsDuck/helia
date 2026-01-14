@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import { MOCK_PLANS } from '../constants';
 import { planService } from "../services/plan.service";
+import { subscriptionService } from "../services/subscription.service";
+import { useAuth } from "../context/AuthContext";
 import { Plan } from "../types";
 import { Loader2, Plus, Minus } from 'lucide-react';
 
@@ -74,16 +76,17 @@ const FAQ_ITEMS = [
     }
   ];
   
+export const Pricing: React.FC = () => {
+  const [plans, setPlans] = useState<Plan[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+  const [activatingFree, setActivatingFree] = useState(false);
+  const navigate = useNavigate();
+  const { isAuthenticated, token } = useAuth();
 
-  export const Pricing: React.FC = () => {
-    const [plans, setPlans] = useState<Plan[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
-    const navigate = useNavigate();
-  
-    const toggleFaq = (index: number) => {
-      setOpenFaqIndex(openFaqIndex === index ? null : index);
-    };
+  const toggleFaq = (index: number) => {
+    setOpenFaqIndex(openFaqIndex === index ? null : index);
+  };
 
   useEffect(() => {
     const fetchPlans = async () => {
@@ -108,6 +111,24 @@ const FAQ_ITEMS = [
     fetchPlans();
   }, []);
 
+  const handleFreeSubscription = async (planId: number) => {
+    if (!isAuthenticated || !token) {
+        navigate('/register');
+        return;
+    }
+
+    setActivatingFree(true);
+    try {
+        await subscriptionService.subscribe(planId, token);
+        alert("Abonnement activé avec succès !");
+        navigate('/dashboard');
+    } catch (error) {
+        alert("Erreur lors de l'activation du plan gratuit.");
+    } finally {
+        setActivatingFree(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex justify-center items-center bg-gray-50">
@@ -128,61 +149,87 @@ const FAQ_ITEMS = [
             </section>
 
             {/* Price cards */}
-            <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 px-4 pb-20 max-w-7xl mx-auto mt-10">
+            <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 px-4 pb-20 max-w-7xl mx-auto">
                 {plans.map((plan, index) => {
                     const isInstitution = plan.name.toLowerCase().includes('institutionnelle');
-                    const isPopular = plan.name.toLowerCase().includes('familiale');
+                    const isProfessional = plan.name.toLowerCase().includes('professionnelle');
+                    const isFamily = plan.name.toLowerCase().includes('familiale');
+                    const isFree = plan.priceCents === 0;
+
+                    // Specific handling for Family Plan = Trial
+                    const isTrial = isFamily; 
 
                     return (
                     <div
                         key={plan.id}
-                        className={`flex flex-col bg-white rounded-2xl shadow-lg p-6 relative ${
-                            isPopular ? 'ring-2  ring-[#6A0D83] md:scale-105' : ''
+                        className={`flex flex-col bg-white rounded-2xl shadow-lg p-6 relative transition-transform duration-300 ${
+                            isFamily ? 'ring-2  ring-[#6A0D83] md:scale-105 z-10' : 'hover:-translate-y-1'
                         }`}
                     >
-                        {isPopular && (
-                            <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-[#6A0D83] text-white px-4 py-1 rounded-full text-sm font-semibold">
-                                Populaire
+                        {isFamily && (
+                            <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-[#6A0D83] text-white px-4 py-1 rounded-full text-sm font-semibold shadow-md whitespace-nowrap">
+                                30 jours d'essai offerts
                             </div>
                         )}
                         
-                        <div className="text-center mb-4">
+                        <div className="text-center mb-4 pt-2">
                             <h3 className="text-xl font-bold text-gray-900 mb-3">{plan.name}</h3>
                             <div className="flex items-end justify-center">
                                 <span className="text-4xl font-bold text-gray-900">
-                                    {isInstitution 
-                                      ? "Sur devis" 
+                                    {isInstitution || isProfessional
+                                      ? (isInstitution ? "Sur devis" : `${(plan.priceCents / 100).toFixed(2).replace('.00', '')}€`)
                                       : `${(plan.priceCents / 100).toFixed(2).replace('.00', '')}€`
                                     }
                                 </span>
-                                {!isInstitution && (
+                                {(!isInstitution && !isProfessional) && (
                                     <span className="text-gray-600 ml-1 mb-1 text-sm">
                                         / {formatInterval(plan.interval)}
+                                    </span>
+                                )}
+                                {isProfessional && (
+                                     <span className="text-gray-600 ml-1 mb-1 text-sm">
+                                        / résident
                                     </span>
                                 )}
                             </div>
                         </div>
 
-                        <ul className="space-y-2 mb-6 flex-grow">
+                        <ul className="space-y-3 mb-8 flex-grow">
                             {plan.features.map((feature, idx) => (
                                 <li key={idx} className="flex items-start">
-                                    <svg className="w-4 h-4 text-green-500 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg className="w-5 h-5 text-green-500 mr-3 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                                     </svg>
-                                    <span className="text-sm text-gray-700 leading-snug">{feature}</span>
+                                    <span className="text-sm text-gray-600 leading-snug">{feature}</span>
                                 </li>
                             ))}
                         </ul>
 
-                        <button 
-                            onClick={() => isInstitution ? navigate('/contact') : navigate(`/payment/${plan.id}`)}
-                            className={`w-full py-3 px-4 rounded-xl font-semibold text-sm transition-all shadow-sm ${
-                             isPopular
-                                ? ' bg-[#6A0D83] text-white hover:bg-[#8B0D90] hover:shadow-md' 
-                                : 'bg-gray-50 text-gray-900 hover:bg-gray-100 border border-gray-200'
-                        }`}>
-                            {isInstitution ? 'Nous contacter' : 'Choisir ce plan'}
-                        </button>
+                        {/* Button Logic */}
+                        {isInstitution || isProfessional ? (
+                             <button 
+                                onClick={() => navigate('/contact')}
+                                className="w-full py-3 px-4 rounded-xl font-semibold text-sm transition-all shadow-sm bg-gray-50 text-gray-900 hover:bg-gray-100 border border-gray-200"
+                            >
+                                Nous contacter
+                            </button>
+                        ) : isFree ? (
+                            <button 
+                                onClick={() => handleFreeSubscription(plan.id)}
+                                disabled={activatingFree}
+                                className="w-full py-3 px-4 rounded-xl font-semibold text-sm transition-all shadow-sm bg-gray-50 text-gray-900 hover:bg-gray-100 border border-gray-200"
+                            >
+                                {activatingFree ? <Loader2 className="animate-spin inline mr-2 h-4 w-4" /> : ''}
+                                Commencer gratuitement
+                            </button>
+                        ) : (
+                            <button 
+                                onClick={() => navigate(`/payment/${plan.id}`)}
+                                className="w-full py-3 px-4 rounded-xl font-semibold text-sm transition-all shadow-sm bg-[#6A0D83] text-white hover:bg-[#8B0D90] hover:shadow-md"
+                            >
+                                {isFamily ? 'Essai gratuit 30j' : 'Choisir ce plan'}
+                            </button>
+                        )}
                     </div>
                 )})}
             </section>

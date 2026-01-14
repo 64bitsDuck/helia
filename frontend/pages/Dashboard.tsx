@@ -1,18 +1,29 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/Button';
-import { User, Calendar, Settings, LogOut, Bell, BellRing, BellOff } from 'lucide-react';
+import { User, Calendar, Settings, LogOut, Bell, BellRing, BellOff, Edit2, Check, X, Ban } from 'lucide-react';
 import { subscriptionService } from '../services/subscription.service';
+import { authService } from '../services/auth.service';
 import { useNavigate } from 'react-router-dom';
 
 export const Dashboard: React.FC = () => {
-  const { user, token, logout } = useAuth();
+  const { user, token, logout } = useAuth(); // Note: useAuth provides login/logout/register but does not expose 'setUser' directly for updates, so we might need to rely on re-fetching or refreshing the page if we don't update context.
+  // Ideally AuthContext should expose a method to update local user state, but we'll fetch from API for now or reload.
+  
   const navigate = useNavigate();
   const [subscription, setSubscription] = useState<any | null>(null);
   const [loadingSub, setLoadingSub] = useState(true);
   
   // Notification State
   const [notifEnabled, setNotifEnabled] = useState(false);
+
+  // Profile Edit State
+  const [isEditing, setIsEditing] = useState(false);
+  const [editForm, setEditForm] = useState({ firstName: '', lastName: '' });
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  // Cancellation State
+  const [cancelling, setCancelling] = useState(false);
 
   useEffect(() => {
     const fetchSub = async () => {
@@ -30,9 +41,13 @@ export const Dashboard: React.FC = () => {
         setNotifEnabled(storedPref && permissionGranted);
     };
 
+    if (user) {
+        setEditForm({ firstName: user.firstName, lastName: user.lastName });
+    }
+
     fetchSub();
     checkNotifStatus();
-  }, [token]);
+  }, [token, user]);
 
   const toggleNotifications = async () => {
     if (!('Notification' in window)) {
@@ -66,6 +81,37 @@ export const Dashboard: React.FC = () => {
         } else {
             alert("Les notifications sont bloquées dans votre navigateur. Veuillez les autoriser dans les paramètres du site.");
         }
+    }
+  };
+
+  const handleSaveProfile = async () => {
+    if (!token || !user) return;
+    setSavingProfile(true);
+    try {
+        await authService.updateProfile(user.id, token, editForm);
+        // Reload page to refresh context (since context doesn't expose setUser update easily in this simplified version)
+        window.location.reload(); 
+    } catch (error) {
+        alert("Erreur lors de la mise à jour");
+        setSavingProfile(false);
+    }
+  };
+
+  const handleCancelSubscription = async () => {
+    if (!token || !subscription) return;
+    if (!window.confirm("Êtes-vous sûr de vouloir résilier votre abonnement ? Il s'arrêtera à la fin de la période en cours.")) return;
+
+    setCancelling(true);
+    try {
+        await subscriptionService.cancelSubscription(token);
+        // Refresh sub data
+        const sub = await subscriptionService.getCurrentSubscription(token);
+        setSubscription(sub);
+        alert("Abonnement résilié avec succès.");
+    } catch (error) {
+        alert("Erreur lors de la résiliation");
+    } finally {
+        setCancelling(false);
     }
   };
 
@@ -120,18 +166,46 @@ export const Dashboard: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           
           {/* Profile Card */}
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-            <div className="flex items-center mb-4">
-              <div className="p-3 bg-helia-orange/10 rounded-full text-helia-orange mr-4">
-                <User size={24} />
-              </div>
-              <h2 className="text-xl font-bold text-gray-900">Mon Profil</h2>
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 relative">
+            <div className="flex items-center justify-between mb-4">
+               <div className="flex items-center">
+                    <div className="p-3 bg-helia-orange/10 rounded-full text-helia-orange mr-4">
+                        <User size={24} />
+                    </div>
+                    <h2 className="text-xl font-bold text-gray-900">Mon Profil</h2>
+               </div>
+               <button 
+                onClick={() => setIsEditing(!isEditing)}
+                className="text-gray-400 hover:text-helia-purple transition-colors"
+                title="Modifier"
+               >
+                 {isEditing ? <X size={20} /> : <Edit2 size={20} />}
+               </button>
             </div>
+            
             <div className="space-y-3">
-              <div className="flex justify-between border-b border-gray-50 pb-2">
-                <span className="text-gray-500">Nom complet</span>
-                <span className="font-medium">{user?.firstName} {user?.lastName}</span>
+              <div className="border-b border-gray-50 pb-2">
+                <span className="text-gray-500 text-sm block mb-1">Nom complet</span>
+                {isEditing ? (
+                    <div className="flex gap-2">
+                        <input 
+                            type="text" 
+                            className="w-1/2 p-1 border rounded text-sm"
+                            value={editForm.firstName}
+                            onChange={(e) => setEditForm({...editForm, firstName: e.target.value})}
+                        />
+                        <input 
+                            type="text" 
+                            className="w-1/2 p-1 border rounded text-sm"
+                            value={editForm.lastName}
+                            onChange={(e) => setEditForm({...editForm, lastName: e.target.value})}
+                        />
+                    </div>
+                ) : (
+                    <span className="font-medium">{user?.firstName} {user?.lastName}</span>
+                )}
               </div>
+              
               <div className="flex justify-between border-b border-gray-50 pb-2">
                 <span className="text-gray-500">Email</span>
                 <span className="font-medium">{user?.email}</span>
@@ -142,6 +216,17 @@ export const Dashboard: React.FC = () => {
                   {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}
                 </span>
               </div>
+
+              {isEditing && (
+                  <Button 
+                    size="sm" 
+                    className="w-full mt-2" 
+                    onClick={handleSaveProfile}
+                    disabled={savingProfile}
+                  >
+                    {savingProfile ? 'Enregistrement...' : 'Enregistrer'}
+                  </Button>
+              )}
             </div>
           </div>
 
@@ -160,15 +245,31 @@ export const Dashboard: React.FC = () => {
                  <div className="space-y-4">
                     <div className="flex justify-between items-center">
                         <span className="text-lg font-bold text-helia-purple">{subscription.plan?.name}</span>
-                        <span className="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold uppercase">
+                        <span className={`px-2 py-1 rounded-full text-xs font-bold uppercase ${subscription.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                             {subscription.status}
                         </span>
                     </div>
                     <div className="text-sm text-gray-600 space-y-1">
                         <p>Début : {new Date(subscription.currentPeriodStart).toLocaleDateString()}</p>
                         <p>Fin : {new Date(subscription.currentPeriodEnd).toLocaleDateString()}</p>
-                        <p className="text-xs text-gray-400 mt-2">Renouvellement automatique actif</p>
+                        {subscription.cancelAtPeriodEnd ? (
+                            <p className="text-xs text-red-500 mt-2 font-semibold">Resiliation programmée à la fin de la période.</p>
+                        ) : (
+                            <p className="text-xs text-gray-400 mt-2">Renouvellement automatique actif</p>
+                        )}
                     </div>
+                    
+                    {subscription.status === 'active' && !subscription.cancelAtPeriodEnd && (
+                        <button 
+                            onClick={handleCancelSubscription}
+                            disabled={cancelling}
+                            className="w-full mt-4 py-2 border border-red-200 text-red-600 rounded-lg text-sm hover:bg-red-50 transition-colors flex items-center justify-center"
+                        >
+                            <Ban size={16} className="mr-2" />
+                            {cancelling ? 'Traitement...' : 'Résilier l\'abonnement'}
+                        </button>
+                    )}
+
                      {/* Demo Button for PWA */}
                      <button 
                         onClick={simulateSubscriptionEnd}

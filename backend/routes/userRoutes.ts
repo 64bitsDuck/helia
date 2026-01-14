@@ -4,7 +4,7 @@
  */
 
 import { Router } from 'express';
-import { registerUser, getAllUsers, getUserById, softDeleteUser } from '../controllers/userController';
+import { registerUser, getAllUsers, getUserById, softDeleteUser, updateUser } from '../controllers/userController';
 import validate from '../middlewares/validateResource';
 import { registerUserSchema } from '../schemas/user.schema';
 import { requireAuth } from '../middlewares/authMiddleware';
@@ -23,6 +23,10 @@ router.get('/', requireAuth, checkRole('ADMIN'), getAllUsers);
 // GET /api/users/:id
 // Retrieve specific user profile
 router.get('/:id', requireAuth, checkRole(['ADMIN', 'USER']), getUserById);
+
+// PATCH /api/users/:id
+// Update user profile
+router.patch('/:id', requireAuth, checkRole(['ADMIN', 'USER']), updateUser);
 
 // DELETE /api/users/:id
 // Soft delete a user (mark as deleted_at = NOW())

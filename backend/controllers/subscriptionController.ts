@@ -15,30 +15,39 @@ export const createSubscription = async (req: any, res: any) => {
   const plan = await prisma.plan.findUnique({ where: { id: Number(planId) } });
   if (!plan) return res.status(404).json({ error: "Plan introuvable" });
 
+  // For free plans, we can mark payment as SUCCEEDED immediately or skip logic
+  // But to keep consistency with the stored procedure, we create a record.
+  const isFree = plan.price === 0;
+
   const payment = await prisma.payment.create({
     data: {
       userId: BigInt(userId),
       amount: plan.price,
       currency: plan.currency,
-      status: "PENDING",
+      status: isFree ? "SUCCEEDED" : "PENDING",
       provider: "FAKE",
     },
   });
 
   try {
-    const txResult = await processFakePayment(plan.price, plan.currency);
+    if (!isFree) {
+        await processFakePayment(plan.price, plan.currency);
+    }
 
     await prisma.$transaction(async (tx) => {
-      await tx.payment.update({
-        where: { id: payment.id },
-        data: {
-          status: "SUCCEEDED",
-          providerTransactionId: "",
-        },
-      });
+      if (!isFree) {
+          await tx.payment.update({
+            where: { id: payment.id },
+            data: {
+              status: "SUCCEEDED",
+              providerTransactionId: "fake_txn_" + Date.now(),
+            },
+          });
+      }
 
       // Calculs
       const now = new Date();
+      // If plan has trial logic built into interval (e.g. Free plan is 4 weeks)
       const periodEnd = calculateEndDate(
         now,
         plan.intervalUnit,
