@@ -3,7 +3,7 @@ import { prisma } from "../lib/prisma";
 import { calculateEndDate } from "../lib/date";
 import { processFakePayment } from "../services/payement.service";
 
-export const createSubscription = async (req: any, res: any) => {
+export const createSubscription = async (req: Request, res: Response) => {
   const userId = req.user?.id;
   const { planId } = req.body;
 
@@ -12,15 +12,25 @@ export const createSubscription = async (req: any, res: any) => {
   }
 
   // Check if user already has an active subscription
+  // We include the plan to check if it's the free plan
   const existingSub = await prisma.subscription.findUnique({
     where: { userId: BigInt(userId) },
+    include: { plan: true }
   });
 
+  // Idempotency & Switching Logic
   if (existingSub && (existingSub.status === 'active' || existingSub.status === 'trialing')) {
-     return res.status(400).json({ error: "Vous avez déjà un abonnement actif." });
+     // 1. If trying to subscribe to the SAME plan, return success (Idempotent)
+     if (existingSub.planId === Number(planId)) {
+         return res.status(200).json({ success: true, message: "Vous êtes déjà abonné à ce plan." });
+     }
+     
+     // 2. If trying to subscribe to a DIFFERENT plan, we proceed.
+     // The transaction below will delete the old subscription and create the new one.
+     // This effectively handles "Upgrading" or "Downgrading".
   }
 
-  // Récupérer le plan
+  // Récupérer le plan cible
   const plan = await prisma.plan.findUnique({ where: { id: Number(planId) } });
   if (!plan) return res.status(404).json({ error: "Plan introuvable" });
 
@@ -33,28 +43,34 @@ export const createSubscription = async (req: any, res: any) => {
   // 2. If it's a paid plan but with a Trial (Family) -> Initial payment amount is 0 (Auth only)
   const isTrialOrFree = isFree || isFamilyPlan;
   
-  // We record 0 in the Payment table to ensure the DB reflects a free entry for this transaction.
-  // The plan itself retains its price for future renewals.
   const paymentAmount = isTrialOrFree ? 0 : plan.price;
 
-  const payment = await prisma.payment.create({
-    data: {
-      userId: BigInt(userId),
-      amount: paymentAmount, 
-      currency: plan.currency,
-      status: isTrialOrFree ? "SUCCEEDED" : "PENDING",
-      provider: "FAKE",
-    },
-  });
-
+  // Start Transaction
   try {
-    // Only process "real" money if it's not a trial/free
-    if (!isTrialOrFree) {
-        await processFakePayment(plan.price, plan.currency);
-    }
-
     await prisma.$transaction(async (tx) => {
+      // 1. If an existing subscription exists (Free or Paid), delete it to allow the new one.
+      if (existingSub) {
+        await tx.subscription.delete({
+            where: { id: existingSub.id }
+        });
+      }
+
+      // 2. Create Payment Record
+      const payment = await tx.payment.create({
+        data: {
+          userId: BigInt(userId),
+          amount: paymentAmount, 
+          currency: plan.currency,
+          status: isTrialOrFree ? "SUCCEEDED" : "PENDING",
+          provider: "FAKE",
+        },
+      });
+
+      // 3. Process Payment if needed (outside transaction ideally, but for fake service it's okay)
       if (!isTrialOrFree) {
+          // Note: In real world, do this before transaction or handle rollback
+          await processFakePayment(plan.price, plan.currency);
+          
           await tx.payment.update({
             where: { id: payment.id },
             data: {
@@ -64,9 +80,8 @@ export const createSubscription = async (req: any, res: any) => {
           });
       }
 
-      // Calculs
+      // 4. Create Subscription via Procedure
       const now = new Date();
-      // If plan has trial logic built into interval
       const periodEnd = calculateEndDate(
         now,
         plan.intervalUnit,
@@ -74,7 +89,6 @@ export const createSubscription = async (req: any, res: any) => {
       );
       const status = isFamilyPlan ? "trialing" : "active";
 
-      // Appel SQL (Le Trigger s'occupe de l'historique)
       await tx.$executeRaw`CALL proc_subscribe_user(
         ${BigInt(userId)}, 
         ${Number(planId)}, 
@@ -83,6 +97,7 @@ export const createSubscription = async (req: any, res: any) => {
         ${periodEnd}
       )`;
 
+      // 5. Link Payment to Subscription
       const sub = await tx.subscription.findUnique({
         where: { userId: BigInt(userId) },
       });
@@ -98,17 +113,13 @@ export const createSubscription = async (req: any, res: any) => {
     return res.status(201).json({ success: true });
 
   } catch (error) {
-    // Si ÉCHEC du paiement
-    await prisma.payment.update({
-      where: { id: payment.id },
-      data: { status: "FAILED" },
-    });
-
-    return res.status(402).json({ error: "Paiement refusé" });
+    console.error("Subscription Error:", error);
+    // Note: Transaction rolls back automatically on error
+    return res.status(402).json({ error: "Échec de l'abonnement ou du paiement." });
   }
 };
 
-export const cancelSubscription = async (req: any, res: any) => {
+export const cancelSubscription = async (req: Request, res: Response) => {
   try {
     const userId = req.user?.id;
     if (!userId) return res.status(401).json({ error: "Non authentifié" });
@@ -149,7 +160,7 @@ export const cancelSubscription = async (req: any, res: any) => {
 };
 
 // Kept to ensure Frontend Dashboard works
-export const getMySubscription = async (req: any, res: any) => {
+export const getMySubscription = async (req: Request, res: Response) => {
     const userId = req.user?.id;
     if (!userId) return res.status(401).json({ error: "Non authentifié" });
 

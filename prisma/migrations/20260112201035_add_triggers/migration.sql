@@ -76,8 +76,8 @@ BEGIN
     END IF;
 END;
 
-DROP TRIGGER IF EXISTS `trg_protect_finished_payments`;
-CREATE TRIGGER `trg_protect_finished_payments`
+DROP TRIGGER IF EXISTS `trg_protect_finished_payments_bu`;
+CREATE TRIGGER `trg_protect_finished_payments_bu`
 BEFORE UPDATE ON `payments`
 FOR EACH ROW
 BEGIN

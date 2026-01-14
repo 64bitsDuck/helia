@@ -4,8 +4,8 @@ import { prisma } from "../lib/prisma";
 import { RegisterUserInput } from "../schemas/user.schema";
 
 export const registerUser = async (
-  req: any,
-  res: any
+  req: Request<{}, {}, RegisterUserInput>,
+  res: Response
 ) => {
   try {
     const { email, firstName, lastName, password } = req.body;
@@ -47,7 +47,7 @@ export const registerUser = async (
   }
 };
 
-export const getAllUsers = async (req: any, res: any) => {
+export const getAllUsers = async (req: Request, res: Response) => {
   try {
     const users = await prisma.user.findMany({
       where: {
@@ -69,22 +69,22 @@ export const getAllUsers = async (req: any, res: any) => {
   }
 };
 
-export const getUserById = (req: any, res: any) => {
-  const id = parseInt(req.params.id);
-  const user = (req as any).user; // Cast to any to access user from middleware
+export const getUserById = (req: Request, res: Response) => {
+  const id = req.params.id;
+  const user = req.user;
 
   if (!user) {
     return res.status(404).json({ message: "Non authentifié" });
   }
 
   // Check if user has ADMIN role
-  const isAdmin = user.roles && user.roles.some((role: any) => role.role.name === "ADMIN");
+  const isAdmin = user.roles && user.roles.some((role) => role.role.name === "ADMIN");
 
   if (isAdmin) {
     const userData = {
       ...user,
       id: user.id.toString(),
-      roles: user.roles.map((role: any) => role.role.name),
+      roles: user.roles.map((role) => role.role.name),
     };
     return res.json({ user: userData });
   }
@@ -97,12 +97,12 @@ export const getUserById = (req: any, res: any) => {
     user: {
       ...user,
       id: user.id.toString(),
-      roles: user.roles ? user.roles.map((role: any) => role.role.name) : [],
+      roles: user.roles ? user.roles.map((role) => role.role.name) : [],
     },
   });
 };
 
-export const updateUser = async (req: any, res: any) => {
+export const updateUser = async (req: Request, res: Response) => {
   const id = parseInt(req.params.id);
   const user = req.user;
   const { firstName, lastName } = req.body;
@@ -142,6 +142,6 @@ export const updateUser = async (req: any, res: any) => {
   }
 };
 
-export const softDeleteUser = async (req: any, res: any) => {
+export const softDeleteUser = async (req: Request, res: Response) => {
   return res.status(501).json({ message: "Not implemented yet." });
 };
