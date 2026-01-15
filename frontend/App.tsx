@@ -17,6 +17,7 @@ import { Payment } from './pages/Payment';
 import { Contact } from './pages/Contact'
 import { PrivacyPolicy } from "./pages/PrivacyPolicy";
 import { MentionsLegales } from "./pages/Legal";
+import { Cookies } from "./pages/Cookies";
 
 // Scroll to top on route change
 const ScrollToTop = () => {
@@ -43,7 +44,7 @@ const App: React.FC = () => {
               <Route path="/contact" element={<Contact />} />
               <Route path="/legal" element={<MentionsLegales />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
-              <Route path="/cookies" element={<Placeholder title="Gestion des Cookies" />} />
+              <Route path="/cookies" element={<Cookies />} />
               
               {/* Auth Routes */}
               <Route path="/login" element={<Login />} />
