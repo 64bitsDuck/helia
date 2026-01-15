@@ -400,7 +400,67 @@ END$$
 DELIMITER ;
 
 -- ============================================================
--- 6) EVENTS (Nettoyage automatique)
+-- 6) VUES
+-- ============================================================
+
+-- Vue 1: Abonnements actifs avec détails
+DROP VIEW IF EXISTS `v_active_subscriptions`;
+CREATE VIEW `v_active_subscriptions` AS
+SELECT 
+    s.id AS subscription_id,
+    s.user_id,
+    u.firstname,
+    u.lastname,
+    u.email,
+    s.plan_id,
+    p.name AS plan_name,
+    p.price AS plan_price_cents,
+    p.currency,
+    p.interval_unit,
+    p.interval_count,
+    s.status,
+    s.current_period_start,
+    s.current_period_end,
+    s.trial_ends_at,
+    s.cancel_at_period_end,
+    s.auto_renew,
+    DATEDIFF(s.current_period_end, NOW()) AS days_remaining
+FROM subscriptions s
+INNER JOIN users u ON s.user_id = u.id
+INNER JOIN plans p ON s.plan_id = p.id
+WHERE u.deleted_at IS NULL
+  AND s.status = 'active';
+
+-- Vue 2: Utilisateurs actifs avec leurs rôles
+DROP VIEW IF EXISTS `v_active_users_with_roles`;
+CREATE VIEW `v_active_users_with_roles` AS
+SELECT 
+    u.id,
+    u.firstname,
+    u.lastname,
+    u.email,
+    u.created_at,
+    GROUP_CONCAT(r.name ORDER BY r.name SEPARATOR ', ') AS roles
+FROM users u
+LEFT JOIN user_roles ur ON u.id = ur.user_id
+LEFT JOIN roles r ON ur.role_id = r.id
+WHERE u.deleted_at IS NULL
+GROUP BY u.id, u.firstname, u.lastname, u.email, u.created_at;
+
+-- Vue 3: Dashboard statistiques globales
+DROP VIEW IF EXISTS `v_dashboard_stats`;
+CREATE VIEW `v_dashboard_stats` AS
+SELECT 
+    (SELECT COUNT(*) FROM users WHERE deleted_at IS NULL) AS total_active_users,
+    (SELECT COUNT(*) FROM subscriptions WHERE status = 'active') AS total_active_subscriptions,
+    (SELECT COUNT(*) FROM subscriptions WHERE status = 'cancelled') AS total_cancelled_subscriptions,
+    (SELECT SUM(amount_paid) / 100.0 FROM subscription_history 
+     WHERE created_at >= DATE_SUB(NOW(), INTERVAL 1 MONTH)) AS revenue_last_30_days_euros,
+    (SELECT SUM(amount_paid) / 100.0 FROM subscription_history 
+     WHERE YEAR(created_at) = YEAR(NOW())) AS revenue_current_year_euros;
+
+-- ============================================================
+-- 7) EVENTS (Nettoyage automatique)
 -- ============================================================
 
 SET GLOBAL event_scheduler = ON;
@@ -412,7 +472,7 @@ STARTS CURRENT_TIMESTAMP
 DO CALL proc_cleanup_tokens();
 
 -- ============================================================
--- 7) DATA SEEDING (TEST)
+-- 8) DATA SEEDING (TEST)
 -- ============================================================
 
 -- Nettoyage
